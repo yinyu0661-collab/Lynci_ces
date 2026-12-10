@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#eef2f7">
-    <title>玉灵溪拼图工具 v2.5.1</title>
+    <title>玉灵溪拼图工具 v2.6</title>
     <style>
         :root {
             --bg: #eef2f7;
@@ -43,14 +43,9 @@
 
         .container { max-width: 720px; margin: 0 auto; }
 
-        /* 响应式双栏布局：手机端保持单栏顺序，电脑端(>=960px)左右分栏 */
-        .workspace-grid {
-            display: flex;
-            flex-direction: column;
-        }
-        .left-col, .right-col {
-            display: contents;
-        }
+        /* 手机端单栏顺序 */
+        .workspace-grid { display: flex; flex-direction: column; }
+        .left-col, .right-col { display: contents; }
         #card-canvas { order: 1; }
         #card-preview { order: 2; }
         #card-number { order: 3; }
@@ -60,16 +55,13 @@
         #card-archive { order: 7; }
         #card-results { order: 8; }
 
+        /* 电脑端宽屏双栏 */
         @media (min-width: 960px) {
-            body {
-                padding: 18px 24px 96px;
-            }
-            .container {
-                max-width: min(1380px, 96vw);
-            }
+            body { padding: 18px 24px 28px; }
+            .container { max-width: min(1400px, 96vw); }
             .workspace-grid {
                 display: grid;
-                grid-template-columns: 430px minmax(0, 1fr);
+                grid-template-columns: 410px minmax(0, 1fr);
                 gap: 16px;
                 align-items: start;
             }
@@ -78,77 +70,52 @@
                 flex-direction: column;
                 min-width: 0;
             }
-            .floating-inner {
-                max-width: min(1380px, 96vw) !important;
+            .floating-bar { display: none !important; }
+            .desktop-action-row {
+                display: grid !important;
+                grid-template-columns: 1.4fr 1.1fr auto;
+                gap: 10px;
+                align-items: center;
             }
+            .desktop-action-row .btn { margin-top: 0 !important; }
         }
 
         .ico {
-            width: 16px;
-            height: 16px;
-            stroke: currentColor;
-            stroke-width: 1.9;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            fill: none;
-            flex-shrink: 0;
-            display: inline-block;
-            vertical-align: middle;
+            width: 16px; height: 16px;
+            stroke: currentColor; stroke-width: 1.9;
+            stroke-linecap: round; stroke-linejoin: round;
+            fill: none; flex-shrink: 0;
+            display: inline-block; vertical-align: middle;
         }
         .ico-sm { width: 14px; height: 14px; }
         .ico-xs { width: 12px; height: 12px; }
         .ico-lg { width: 18px; height: 18px; }
 
-        /* 顶部标题栏 */
         .header-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            padding: 4px 2px 14px;
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 8px; padding: 4px 2px 14px;
         }
         .header-title { display: flex; align-items: center; gap: 9px; min-width: 0; }
         .header-logo {
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
+            width: 34px; height: 34px; border-radius: 10px;
             background: linear-gradient(135deg, #3b82f6, #6366f1);
-            color: #fff;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 10px rgba(59, 130, 246, 0.28);
-            flex-shrink: 0;
+            color: #fff; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 10px rgba(59, 130, 246, 0.28); flex-shrink: 0;
         }
         .header-title h1 {
-            margin: 0;
-            font-size: 17px;
-            font-weight: 700;
-            letter-spacing: -0.2px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
+            margin: 0; font-size: 17px; font-weight: 700;
+            letter-spacing: -0.2px; display: flex; align-items: center; gap: 6px;
         }
         .ver-badge {
-            font-size: 11px;
-            font-weight: 600;
-            color: var(--primary-deep);
-            background: #dbeafe;
-            padding: 2px 7px;
-            border-radius: 999px;
+            font-size: 11px; font-weight: 600; color: var(--primary-deep);
+            background: #dbeafe; padding: 2px 7px; border-radius: 999px;
         }
         .header-stats {
-            font-size: 12px;
-            color: var(--ink-2);
-            background: rgba(255,255,255,0.9);
-            border: 1px solid var(--border);
-            padding: 5px 11px;
-            border-radius: 999px;
-            font-weight: 600;
-            flex-shrink: 0;
+            font-size: 12px; color: var(--ink-2);
+            background: rgba(255,255,255,0.9); border: 1px solid var(--border);
+            padding: 5px 11px; border-radius: 999px; font-weight: 600; flex-shrink: 0;
         }
 
-        /* 通用卡片 */
         .box {
             background: var(--card);
             padding: 15px;
@@ -157,31 +124,13 @@
             border: 1px solid rgba(226, 232, 240, 0.9);
             box-shadow: var(--shadow);
         }
-        .box-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-        }
-        .box-head-left {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            cursor: pointer;
-            flex: 1;
-            min-width: 0;
-        }
+        .box-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .box-head-left { display: flex; align-items: center; gap: 8px; cursor: pointer; flex: 1; min-width: 0; }
         .title-ico {
-            width: 26px;
-            height: 26px;
-            border-radius: 8px;
-            background: var(--sub-bg);
-            color: var(--primary-deep);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            border: 1px solid var(--border);
-            flex-shrink: 0;
+            width: 26px; height: 26px; border-radius: 8px;
+            background: var(--sub-bg); color: var(--primary-deep);
+            display: inline-flex; align-items: center; justify-content: center;
+            border: 1px solid var(--border); flex-shrink: 0;
         }
         .title-ico.amber { color: #d97706; background: #fffbeb; border-color: #fde68a; }
         .title-ico.green { color: #059669; background: #ecfdf5; border-color: #a7f3d0; }
@@ -190,203 +139,87 @@
 
         .box-title-txt { font-size: 15px; font-weight: 700; color: var(--ink); }
         .box-sub-txt {
-            font-size: 11px;
-            color: var(--ink-3);
-            font-weight: 500;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            font-size: 11px; color: var(--ink-3); font-weight: 500;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
         .fold-btn {
-            border: none;
-            background: var(--sub-bg);
-            color: var(--ink-2);
-            font-size: 12px;
-            font-weight: 600;
-            height: 26px;
-            padding: 0 9px;
-            border-radius: 999px;
-            cursor: pointer;
+            border: none; background: var(--sub-bg); color: var(--ink-2);
+            font-size: 12px; font-weight: 600; height: 26px; padding: 0 9px;
+            border-radius: 999px; cursor: pointer;
         }
-        .panel-inner {
-            margin-top: 12px;
-            padding-top: 12px;
-            border-top: 1px dashed var(--border);
-        }
+        .panel-inner { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
 
-        /* 表单与行 */
-        .row {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 10px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
+        .row { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; flex-wrap: wrap; }
         .row:last-child { margin-bottom: 0; }
-        .control-group {
-            flex: 1;
-            display: flex;
-            gap: 6px;
-            align-items: center;
-            min-width: 96px;
-        }
+        .control-group { flex: 1; display: flex; gap: 6px; align-items: center; min-width: 96px; }
         label { font-size: 13px; color: var(--ink-2); font-weight: 600; white-space: nowrap; }
         select, input[type="number"], input[type="text"], textarea {
-            padding: 0 11px;
-            border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
-            flex: 1;
-            height: 38px;
-            font-size: 14px;
-            color: var(--ink);
-            background: var(--sub-bg);
-            -webkit-appearance: none;
-            width: 100%;
-            outline: none;
+            padding: 0 11px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+            flex: 1; height: 38px; font-size: 14px; color: var(--ink);
+            background: var(--sub-bg); -webkit-appearance: none; width: 100%; outline: none;
         }
         select:focus, input[type="number"]:focus, input[type="text"]:focus {
-            border-color: var(--primary);
-            background: #fff;
+            border-color: var(--primary); background: #fff;
         }
 
         .color-chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            background: var(--sub-bg);
-            border: 1px solid var(--border);
-            padding: 3px 9px 3px 4px;
-            border-radius: 999px;
-            height: 34px;
-            flex-shrink: 0;
+            display: inline-flex; align-items: center; gap: 5px;
+            background: var(--sub-bg); border: 1px solid var(--border);
+            padding: 3px 9px 3px 4px; border-radius: 999px; height: 34px; flex-shrink: 0;
         }
         .color-chip label { font-size: 12px; }
         input[type="color"] {
-            width: 24px;
-            height: 24px;
-            border: 2px solid #fff;
-            box-shadow: 0 0 0 1px var(--border);
-            border-radius: 50%;
-            padding: 0;
-            background: none;
-            cursor: pointer;
-            overflow: hidden;
-            flex-shrink: 0;
+            width: 24px; height: 24px; border: 2px solid #fff;
+            box-shadow: 0 0 0 1px var(--border); border-radius: 50%;
+            padding: 0; background: none; cursor: pointer; overflow: hidden; flex-shrink: 0;
         }
 
-        .one-line-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 6px;
-            flex-wrap: nowrap;
-        }
+        .one-line-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: nowrap; }
         .inline-switch-chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: var(--sub-bg);
-            border: 1px solid var(--border);
-            padding: 3px 9px 3px 5px;
-            border-radius: 999px;
-            height: 34px;
-            min-width: 0;
+            display: inline-flex; align-items: center; gap: 6px;
+            background: var(--sub-bg); border: 1px solid var(--border);
+            padding: 3px 9px 3px 5px; border-radius: 999px; height: 34px; min-width: 0;
         }
-        .inline-switch-chip span.txt {
-            font-size: 12px;
-            color: var(--ink);
-            font-weight: 600;
-            white-space: nowrap;
-        }
+        .inline-switch-chip span.txt { font-size: 12px; color: var(--ink); font-weight: 600; white-space: nowrap; }
 
         .shape-seg {
-            display: inline-flex;
-            align-items: center;
-            background: var(--sub-bg);
-            border: 1px solid var(--border);
-            padding: 3px;
-            border-radius: 10px;
-            gap: 2px;
-            height: 34px;
-            flex-shrink: 0;
+            display: inline-flex; align-items: center; background: var(--sub-bg);
+            border: 1px solid var(--border); padding: 3px; border-radius: 10px;
+            gap: 2px; height: 34px; flex-shrink: 0;
         }
         .shape-seg button {
-            height: 26px;
-            padding: 0 9px;
-            border: none;
-            border-radius: 7px;
-            background: transparent;
-            color: var(--ink-2);
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            white-space: nowrap;
+            height: 26px; padding: 0 9px; border: none; border-radius: 7px;
+            background: transparent; color: var(--ink-2); font-size: 12px; font-weight: 600;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
         }
-        .shape-seg button.active {
-            background: #fff;
-            color: var(--ink);
-            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
-        }
-        .shape-preview {
-            width: 11px;
-            height: 11px;
-            border: 1.8px solid currentColor;
-            display: inline-block;
-        }
+        .shape-seg button.active { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08); }
+        .shape-preview { width: 11px; height: 11px; border: 1.8px solid currentColor; display: inline-block; }
         .shape-preview.round { border-radius: 3px; }
         .shape-preview.square { border-radius: 0; }
 
-        /* 开关 */
         .switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
         .switch.mini { width: 38px; height: 22px; }
         .switch input { opacity: 0; width: 0; height: 0; }
         .slider {
-            position: absolute;
-            cursor: pointer;
-            inset: 0;
-            background: #cbd5e1;
-            transition: .25s;
-            border-radius: 999px;
+            position: absolute; cursor: pointer; inset: 0;
+            background: #cbd5e1; transition: .25s; border-radius: 999px;
         }
         .slider:before {
-            position: absolute;
-            content: "";
-            height: 20px;
-            width: 20px;
-            left: 3px;
-            bottom: 3px;
-            background: #fff;
-            transition: .25s;
-            border-radius: 50%;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px;
+            background: #fff; transition: .25s; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,0.2);
         }
         .switch.mini .slider:before { height: 16px; width: 16px; }
         input:checked + .slider { background: var(--green); }
         input:checked + .slider:before { transform: translateX(20px); }
         .switch.mini input:checked + .slider:before { transform: translateX(16px); }
 
-        /* 按钮 */
         .btn {
-            display: inline-flex;
-            justify-content: center;
-            align-items: center;
-            gap: 6px;
-            width: 100%;
-            height: 44px;
-            border: none;
-            border-radius: 12px;
+            display: inline-flex; justify-content: center; align-items: center; gap: 6px;
+            width: 100%; height: 44px; padding: 0 14px; border: none; border-radius: 12px;
             background: linear-gradient(135deg, #3b82f6, #2563eb);
-            color: #fff;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
+            color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
             box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
-            transition: transform 0.12s, opacity 0.15s;
-            text-decoration: none;
-            user-select: none;
+            transition: transform 0.12s, opacity 0.15s; text-decoration: none; user-select: none; white-space: nowrap;
         }
         .btn:hover { opacity: 0.96; }
         .btn:active { transform: scale(0.98); opacity: 0.92; }
@@ -402,44 +235,84 @@
         .btn-row-3 { display: flex; gap: 8px; margin-bottom: 10px; }
         .btn-row-3 .btn { flex: 1; padding: 0 6px; font-size: 12px; }
 
-        .file-label-btn {
-            position: relative;
-            flex: 1;
-            display: flex;
-            cursor: pointer;
-        }
+        .desktop-action-row { display: flex; flex-direction: column; gap: 10px; }
+
+        .file-label-btn { position: relative; flex: 1; display: flex; cursor: pointer; }
         .sr-file-input {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            padding: 0;
-            margin: -1px;
-            overflow: hidden;
-            clip: rect(0, 0, 0, 0);
-            white-space: nowrap;
-            border: 0;
+            position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+            overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
         }
 
         .hide { display: none !important; }
 
         .info-bar {
-            font-size: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            text-align: center;
-            margin: 8px 0;
-            padding: 8px 12px;
-            border-radius: 10px;
-            font-weight: 500;
-            line-height: 1.4;
+            font-size: 12px; display: flex; align-items: center; justify-content: center;
+            gap: 6px; text-align: center; margin: 8px 0; padding: 8px 12px;
+            border-radius: 10px; font-weight: 500; line-height: 1.4;
         }
         .info-bar.green { color: #047857; background: #ecfdf5; border: 1px solid #a7f3d0; }
         .info-bar.orange { color: #b45309; background: #fffbeb; border: 1px solid #fde68a; }
         .info-bar.purple { color: #4338ca; background: #eef2ff; border: 1px solid #c7d2fe; }
         .info-bar.danger { color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; }
         .info-bar.neutral { color: var(--ink-2); background: var(--sub-bg); border: 1px solid var(--border); }
+
+        /* 拖拽导入空状态区 */
+        .drop-zone-empty {
+            margin-top: 10px;
+            border: 2px dashed #cbd5e1;
+            border-radius: 14px;
+            background: var(--sub-bg);
+            padding: 34px 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.18s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: var(--ink-2);
+        }
+        .drop-zone-empty:hover,
+        .drop-zone-empty.drag-over {
+            border-color: var(--primary);
+            background: #eff6ff;
+            color: var(--primary-deep);
+        }
+        .drop-zone-ico {
+            width: 46px; height: 46px; border-radius: 14px;
+            background: #dbeafe; color: var(--primary-deep);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .drop-zone-title { font-size: 14px; font-weight: 700; color: var(--ink); }
+        .drop-zone-sub { font-size: 12px; color: var(--ink-3); }
+        @media (max-width: 959px) {
+            .drop-zone-empty { display: none; }
+        }
+
+        /* 全局拖拽遮罩 */
+        .global-drop-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 6500;
+            background: rgba(37, 99, 235, 0.18);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            pointer-events: none;
+        }
+        .global-drop-box {
+            background: rgba(255, 255, 255, 0.96);
+            border: 3px dashed var(--primary);
+            border-radius: 24px;
+            padding: 40px 56px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(37, 99, 235, 0.25);
+        }
+        .global-drop-box h2 { margin: 12px 0 6px; font-size: 20px; color: var(--primary-deep); }
+        .global-drop-box p { margin: 0; font-size: 13px; color: var(--ink-2); }
 
         /* 缩略图预览区 */
         #preview {
@@ -457,125 +330,59 @@
         @media (min-width: 768px) {
             #preview {
                 grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-                max-height: 58vh;
+                max-height: 54vh;
             }
         }
         .thumb {
-            background: #e2e8f0;
-            border-radius: 10px;
-            overflow: hidden;
-            position: relative;
-            aspect-ratio: var(--cell-ratio, 1);
+            background: #e2e8f0; border-radius: 10px; overflow: hidden;
+            position: relative; aspect-ratio: var(--cell-ratio, 1);
             box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
         }
         .thumb img.thumb-pic { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .thumb .wm-thumb-layer {
-            position: absolute;
-            inset: 0;
-            overflow: hidden;
-            pointer-events: none;
-            z-index: 2;
-        }
+        .thumb .wm-thumb-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
         .thumb .num-badge {
-            position: absolute;
-            top: 4px; left: 4px;
-            background: rgba(15, 23, 42, 0.74);
-            color: #fff;
-            font-size: 10px;
-            padding: 2px 6px;
-            border-radius: 6px;
-            font-weight: 700;
-            z-index: 3;
-            pointer-events: none;
+            position: absolute; top: 4px; left: 4px;
+            background: rgba(15, 23, 42, 0.74); color: #fff; font-size: 10px;
+            padding: 2px 6px; border-radius: 6px; font-weight: 700; z-index: 3; pointer-events: none;
         }
         .thumb .price-badge {
-            position: absolute;
-            color: #fff;
-            font-size: 10px;
-            padding: 2px 6px;
-            font-weight: 700;
-            z-index: 4;
-            pointer-events: none;
-            white-space: nowrap;
+            position: absolute; color: #fff; font-size: 10px; padding: 2px 6px;
+            font-weight: 700; z-index: 4; pointer-events: none; white-space: nowrap;
         }
         .thumb .mask-overlay {
-            position: absolute;
-            inset: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            font-size: 12px;
-            z-index: 4;
-            overflow: hidden;
-            pointer-events: none;
+            position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 12px; z-index: 4; overflow: hidden; pointer-events: none;
         }
         .thumb .del-btn {
-            position: absolute;
-            top: 4px; right: 4px;
-            width: 20px; height: 20px;
-            background: rgba(239, 68, 68, 0.92);
-            color: #fff;
-            border: none;
-            border-radius: 50%;
-            cursor: pointer;
-            z-index: 6;
-            padding: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            position: absolute; top: 4px; right: 4px; width: 20px; height: 20px;
+            background: rgba(239, 68, 68, 0.92); color: #fff; border: none; border-radius: 50%;
+            cursor: pointer; z-index: 6; padding: 0; display: flex; align-items: center; justify-content: center;
         }
         .thumb .move-btn {
-            position: absolute;
-            bottom: 4px; left: 4px;
-            background: rgba(15, 23, 42, 0.74);
-            color: #fff;
-            border: none;
-            border-radius: 6px;
-            font-size: 10px;
-            padding: 0 6px;
-            height: 20px;
-            cursor: pointer;
-            z-index: 6;
+            position: absolute; bottom: 4px; left: 4px;
+            background: rgba(15, 23, 42, 0.74); color: #fff; border: none; border-radius: 6px;
+            font-size: 10px; padding: 0 6px; height: 20px; cursor: pointer; z-index: 6;
         }
         .thumb .per-wm-btn {
-            position: absolute;
-            bottom: 4px; right: 4px;
-            background: rgba(245, 158, 11, 0.94);
-            color: #fff;
-            border: none;
-            border-radius: 6px;
-            padding: 0 6px;
-            height: 20px;
-            cursor: pointer;
-            z-index: 6;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            position: absolute; bottom: 4px; right: 4px;
+            background: rgba(245, 158, 11, 0.94); color: #fff; border: none; border-radius: 6px;
+            padding: 0 6px; height: 20px; cursor: pointer; z-index: 6;
+            display: flex; align-items: center; justify-content: center;
         }
 
         /* 水印列表 */
         .wm-list { margin-top: 10px; }
         .wm-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 9px;
-            background: var(--sub-bg);
-            border-radius: 12px;
-            margin-bottom: 8px;
+            display: flex; align-items: center; gap: 10px; padding: 9px;
+            background: var(--sub-bg); border-radius: 12px; margin-bottom: 8px;
             border: 1px solid var(--border);
         }
         .wm-item:last-child { margin-bottom: 0; }
         .wm-item-thumb {
-            width: 42px; height: 42px;
-            border-radius: 8px;
-            overflow: hidden;
+            width: 42px; height: 42px; border-radius: 8px; overflow: hidden;
             background: linear-gradient(45deg, #e2e8f0 25%, transparent 25%, transparent 75%, #e2e8f0 75%), linear-gradient(45deg, #e2e8f0 25%, transparent 25%, transparent 75%, #e2e8f0 75%);
-            background-size: 8px 8px;
-            background-position: 0 0, 4px 4px;
-            border: 1px solid var(--border);
-            flex-shrink: 0;
+            background-size: 8px 8px; background-position: 0 0, 4px 4px;
+            border: 1px solid var(--border); flex-shrink: 0;
         }
         .wm-item-thumb img { width: 100%; height: 100%; object-fit: contain; }
         .wm-item-info { flex: 1; min-width: 0; }
@@ -585,105 +392,55 @@
             white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
         .scope-tag {
-            font-size: 10px;
-            font-weight: 700;
-            padding: 1px 6px;
-            border-radius: 999px;
-            background: #dbeafe;
-            color: #1d4ed8;
-            flex-shrink: 0;
+            font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+            background: #dbeafe; color: #1d4ed8; flex-shrink: 0;
         }
-        .scope-tag.full {
-            background: #fef3c7;
-            color: #b45309;
-        }
+        .scope-tag.full { background: #fef3c7; color: #b45309; }
         .wm-item-desc { font-size: 11px; color: var(--ink-3); margin-top: 2px; }
         .wm-item-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
         .mini-icon-btn {
-            width: 30px; height: 30px;
-            border: none; border-radius: 8px;
-            cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
+            width: 30px; height: 30px; border: none; border-radius: 8px;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
         }
         .mini-icon-btn.edit { background: #dbeafe; color: var(--primary-deep); }
         .mini-icon-btn.del { background: #fee2e2; color: var(--red); }
         .wm-item-disabled { opacity: 0.5; }
 
-        /* 标价批量与列表 */
-        .batch-price-box {
-            background: var(--sub-bg);
-            border-radius: 12px;
-            padding: 12px;
-            border: 1px solid var(--border);
-        }
+        .batch-price-box { background: var(--sub-bg); border-radius: 12px; padding: 12px; border: 1px solid var(--border); }
         .price-list {
-            max-height: 200px;
-            overflow-y: auto;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 8px;
-            background: #fff;
-            margin-top: 10px;
+            max-height: 200px; overflow-y: auto; border: 1px solid var(--border);
+            border-radius: 10px; padding: 8px; background: #fff; margin-top: 10px;
         }
         .price-item { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
         .price-item:last-child { margin-bottom: 0; }
         .price-item label {
-            min-width: 66px;
-            text-align: center;
-            background: var(--sub-bg);
-            border: 1px solid var(--border);
-            padding: 7px 6px;
-            border-radius: 8px;
-            font-weight: 700;
-            font-size: 12px;
-            color: var(--ink);
+            min-width: 66px; text-align: center; background: var(--sub-bg);
+            border: 1px solid var(--border); padding: 7px 6px; border-radius: 8px;
+            font-weight: 700; font-size: 12px; color: var(--ink);
         }
 
-        /* 遮罩 */
         .mask-type-selector {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 6px;
-            margin-bottom: 12px;
-            background: var(--sub-bg);
-            padding: 4px;
-            border-radius: 12px;
-            border: 1px solid var(--border);
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+            margin-bottom: 12px; background: var(--sub-bg); padding: 4px;
+            border-radius: 12px; border: 1px solid var(--border);
         }
         .mask-type-selector button {
-            height: 34px;
-            border: none;
-            border-radius: 9px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            background: transparent;
-            color: var(--ink-2);
-            transition: all 0.15s;
+            height: 34px; border: none; border-radius: 9px; font-size: 13px; font-weight: 600;
+            cursor: pointer; background: transparent; color: var(--ink-2); transition: all 0.15s;
         }
-        .mask-type-selector button.active {
-            background: #fff;
-            color: var(--ink);
-            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
-        }
+        .mask-type-selector button.active { background: #fff; color: var(--ink); box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08); }
         .range-row {
-            background: var(--sub-bg);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 8px 12px;
-            margin-bottom: 10px;
+            background: var(--sub-bg); border: 1px solid var(--border);
+            border-radius: 10px; padding: 8px 12px; margin-bottom: 10px;
         }
         .range-row label { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 12px; }
         .range-row input[type="range"] { width: 100%; accent-color: var(--primary); }
 
-        /* 结果与 Canvas */
         .result-item { border-top: 1px dashed var(--border); margin-top: 16px; padding-top: 14px; }
         .result-title { font-weight: 700; color: var(--ink); margin-bottom: 10px; text-align: center; font-size: 14px; }
         canvas { max-width: 100%; max-height: 70vh; width: auto; height: auto; border: 1px solid var(--border); border-radius: 10px; display: block; margin: 10px auto; background: #fff; }
         .batch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
-        @media (min-width: 768px) {
-            .batch-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-        }
+        @media (min-width: 768px) { .batch-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; } }
         .batch-thumb { aspect-ratio: 1; background: var(--sub-bg); border-radius: 10px; overflow: hidden; position: relative; border: 1px solid var(--border); cursor: pointer; }
         .batch-thumb img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
         .batch-thumb .batch-num { position: absolute; bottom: 5px; right: 5px; background: rgba(15,23,42,0.75); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 5px; font-weight: 700; }
@@ -691,148 +448,67 @@
 
         /* 编辑器弹窗 */
         .watermark-editor-overlay, .per-wm-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.72);
-            backdrop-filter: blur(4px);
-            z-index: 3500;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 14px;
-            overflow-y: auto;
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(4px);
+            z-index: 3500; display: flex; justify-content: center; align-items: center;
+            padding: 14px; overflow-y: auto;
         }
         .watermark-editor, .per-wm-editor {
-            background: #fff;
-            border-radius: 20px;
-            padding: 18px;
-            max-width: 420px;
-            width: 100%;
-            max-height: 90vh;
-            overflow-y: auto;
+            background: #fff; border-radius: 20px; padding: 18px;
+            max-width: 420px; width: 100%; max-height: 90vh; overflow-y: auto;
             box-shadow: 0 24px 60px rgba(0,0,0,0.35);
         }
-        @media (min-width: 680px) {
-            .watermark-editor, .per-wm-editor {
-                max-width: 560px;
-                padding: 22px;
-            }
-        }
-        .modal-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 12px;
-        }
-        .modal-head h3 {
-            margin: 0;
-            font-size: 16px;
-            color: var(--ink);
-            display: flex;
-            align-items: center;
-            gap: 7px;
-        }
+        @media (min-width: 680px) { .watermark-editor, .per-wm-editor { max-width: 560px; padding: 22px; } }
+        .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+        .modal-head h3 { margin: 0; font-size: 16px; color: var(--ink); display: flex; align-items: center; gap: 7px; }
         .close-watermark-btn {
-            width: 28px; height: 28px;
-            border-radius: 50%;
-            border: none;
-            background: var(--sub-bg);
-            color: var(--ink-2);
-            cursor: pointer;
+            width: 28px; height: 28px; border-radius: 50%; border: none;
+            background: var(--sub-bg); color: var(--ink-2); cursor: pointer;
             display: flex; align-items: center; justify-content: center;
         }
         .watermark-preview-box, .per-wm-preview {
             width: min(100%, calc(42vh * var(--preview-ratio, 1)));
-            max-width: 100%;
-            max-height: 42vh;
-            aspect-ratio: var(--preview-ratio, 1);
+            max-width: 100%; max-height: 42vh; aspect-ratio: var(--preview-ratio, 1);
             background:
                 linear-gradient(45deg, #e2e8f0 25%, transparent 25%, transparent 75%, #e2e8f0 75%),
                 linear-gradient(45deg, #e2e8f0 25%, transparent 25%, transparent 75%, #e2e8f0 75%);
-            background-size: 16px 16px;
-            background-position: 0 0, 8px 8px;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            position: relative;
-            overflow: hidden;
-            margin: 0 auto 10px;
-            cursor: move;
-            touch-action: none;
-            user-select: none;
+            background-size: 16px 16px; background-position: 0 0, 8px 8px;
+            border: 1px solid var(--border); border-radius: 12px;
+            position: relative; overflow: hidden; margin: 0 auto 10px;
+            cursor: move; touch-action: none; user-select: none;
         }
-        .watermark-preview-box.bg-dark {
-            background: #0f172a;
-        }
-        .watermark-preview-box.bg-light {
-            background: #ffffff;
-        }
+        .watermark-preview-box.bg-dark { background: #0f172a; }
         .watermark-preview-box img.wm-bg-img,
         .per-wm-preview img.per-wm-bg {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            position: absolute;
-            top: 0; left: 0;
-            pointer-events: none;
-            user-select: none;
-            -webkit-user-drag: none;
-            z-index: 0;
+            width: 100%; height: 100%; object-fit: cover; position: absolute;
+            top: 0; left: 0; pointer-events: none; user-select: none; -webkit-user-drag: none; z-index: 0;
         }
         .wm-full-bg-grid {
-            position: absolute;
-            inset: 0;
-            display: grid;
-            pointer-events: none;
-            z-index: 0;
-            background: #fff;
+            position: absolute; inset: 0; display: grid;
+            pointer-events: none; z-index: 0; background: #fff;
         }
-        .wm-full-bg-grid img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-            pointer-events: none;
-        }
-        .wm-full-bg-grid .empty-cell {
-            background: #f1f5f9;
-            border: 1px dashed #cbd5e1;
-        }
+        .wm-full-bg-grid img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+        .wm-full-bg-grid .empty-cell { background: #f1f5f9; border: 1px dashed #cbd5e1; }
         .watermark-size-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 10px;
-            background: var(--sub-bg);
-            padding: 8px 12px;
-            border-radius: 10px;
-            border: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 10px; background: var(--sub-bg); padding: 8px 12px;
+            border-radius: 10px; border: 1px solid var(--border);
         }
         .watermark-size-row span.label-txt { font-size: 13px; color: var(--ink-2); font-weight: 600; }
         .pct-input-wrap { display: flex; align-items: center; gap: 4px; color: var(--ink); font-weight: 600; font-size: 14px; }
         .pct-input-wrap input[type="number"] {
-            width: 78px; height: 32px;
-            text-align: center; font-weight: 700;
-            color: var(--primary-deep);
-            border: 1px solid #bfdbfe;
-            border-radius: 8px;
-            background: #fff;
-            padding: 0 4px;
-            flex: none;
+            width: 78px; height: 32px; text-align: center; font-weight: 700;
+            color: var(--primary-deep); border: 1px solid #bfdbfe; border-radius: 8px;
+            background: #fff; padding: 0 4px; flex: none;
         }
         .wm-bg-switcher {
-            background: var(--sub-bg);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 8px;
-            margin-bottom: 10px;
+            background: var(--sub-bg); border: 1px solid var(--border);
+            border-radius: 12px; padding: 8px; margin-bottom: 10px;
         }
         .wm-bg-switcher-top { display: flex; align-items: center; justify-content: space-between; gap: 5px; margin-bottom: 6px; flex-wrap: wrap; }
         .wm-bg-switcher-top button, .wm-bg-switcher-jump button {
-            height: 28px; padding: 0 9px;
-            border: none; border-radius: 8px;
-            background: var(--primary); color: #fff;
-            font-size: 12px; font-weight: 600; cursor: pointer;
-            display: inline-flex; align-items: center; gap: 3px;
+            height: 28px; padding: 0 9px; border: none; border-radius: 8px;
+            background: var(--primary); color: #fff; font-size: 12px; font-weight: 600;
+            cursor: pointer; display: inline-flex; align-items: center; gap: 3px;
         }
         .wm-bg-switcher-top button.gray { background: #64748b; }
         .wm-bg-switcher-top button.dark { background: #1e293b; }
@@ -843,52 +519,27 @@
         .blend-mode-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
         .per-wm-tabs { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
         .per-wm-tabs button {
-            height: 30px; padding: 0 10px;
-            border: 1px solid var(--border);
+            height: 30px; padding: 0 10px; border: 1px solid var(--border);
             border-radius: 8px; font-size: 12px; font-weight: 600;
             background: var(--sub-bg); color: var(--ink-2); cursor: pointer;
         }
         .per-wm-tabs button.active { border-color: var(--primary); background: #eff6ff; color: var(--primary-deep); }
 
         .scope-seg {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 6px;
-            background: var(--sub-bg);
-            padding: 4px;
-            border-radius: 10px;
-            border: 1px solid var(--border);
-            flex: 1;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+            background: var(--sub-bg); padding: 4px; border-radius: 10px;
+            border: 1px solid var(--border); flex: 1;
         }
         .scope-seg button {
-            height: 30px;
-            border: none;
-            border-radius: 7px;
-            font-size: 12px;
-            font-weight: 600;
-            background: transparent;
-            color: var(--ink-2);
-            cursor: pointer;
+            height: 30px; border: none; border-radius: 7px; font-size: 12px; font-weight: 600;
+            background: transparent; color: var(--ink-2); cursor: pointer;
         }
-        .scope-seg button.active {
-            background: #fff;
-            color: var(--primary-deep);
-            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
-        }
+        .scope-seg button.active { background: #fff; color: var(--primary-deep); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08); }
 
-        /* 大图双指/鼠标缩放预览（允许右键图片另存为高清原图） */
         .zoom-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.94);
-            z-index: 5000;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            align-items: center;
-            padding: 15px;
-            user-select: none;
-            overflow: hidden;
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.94); z-index: 5000;
+            display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+            padding: 15px; user-select: none; overflow: hidden;
         }
         .zoom-header {
             color: #fff; font-size: 12px; font-weight: 600; text-align: center;
@@ -918,57 +569,49 @@
             display: inline-flex; align-items: center; gap: 5px;
         }
 
-        /* 底部快捷生成悬浮栏 */
+        /* 移动端底部悬浮生成栏（桌面端自动隐藏） */
         .floating-bar {
-            position: fixed;
-            left: 0; right: 0; bottom: 0;
-            z-index: 80;
-            background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border-top: 1px solid var(--border);
+            position: fixed; left: 0; right: 0; bottom: 0; z-index: 80;
+            background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--border);
             padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
         }
         .floating-inner { max-width: 720px; margin: 0 auto; display: flex; align-items: center; gap: 8px; }
         .floating-inner .btn { height: 40px; font-size: 13px; }
 
         .loading-mask {
-            position: fixed; inset: 0;
-            background: rgba(15, 23, 42, 0.6);
-            backdrop-filter: blur(4px);
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px);
             display: flex; justify-content: center; align-items: center;
-            color: #fff; z-index: 5500; flex-direction: column; gap: 10px;
-            font-weight: 600;
+            color: #fff; z-index: 5500; flex-direction: column; gap: 10px; font-weight: 600;
         }
         .spinner {
-            width: 34px; height: 34px;
-            border: 3px solid rgba(255,255,255,0.25);
-            border-top-color: #fff;
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
+            width: 34px; height: 34px; border: 3px solid rgba(255,255,255,0.25);
+            border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
 
         .toast {
-            position: fixed;
-            top: 18px; left: 50%;
-            transform: translateX(-50%);
-            background: rgba(15, 23, 42, 0.92);
-            color: #fff;
-            padding: 8px 16px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 600;
-            z-index: 6000;
-            pointer-events: none;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+            position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.92); color: #fff; padding: 8px 16px;
+            border-radius: 999px; font-size: 12px; font-weight: 600; z-index: 6000;
+            pointer-events: none; box-shadow: 0 6px 20px rgba(0,0,0,0.2);
         }
-        .watermark-foot { text-align: center; color: var(--ink-3); font-size: 12px; margin: 22px 0 8px; }
+        .watermark-foot { text-align: center; color: var(--ink-3); font-size: 12px; margin: 18px 0 8px; }
     </style>
 </head>
 <body>
 
 <div id="toast" class="toast hide"></div>
+
+<div id="globalDropOverlay" class="global-drop-overlay hide">
+    <div class="global-drop-box">
+        <div class="drop-zone-ico" style="margin:0 auto;width:58px;height:58px;border-radius:18px;">
+            <svg style="width:28px;height:28px;stroke:currentColor;stroke-width:2;fill:none;" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <h2>松开鼠标即可导入图片</h2>
+        <p>支持一次拖入多张图片（拖到左侧“添加水印”按钮上可直接设为水印）</p>
+    </div>
+</div>
 
 <div id="loading" class="loading-mask hide">
     <div class="spinner"></div>
@@ -1204,7 +847,7 @@
             <div class="header-logo">
                 <svg class="ico ico-lg" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
             </div>
-            <h1>玉灵溪拼图工具 <span class="ver-badge">v2.5.1</span></h1>
+            <h1>玉灵溪拼图工具 <span class="ver-badge">v2.6</span></h1>
         </div>
         <div class="header-stats" id="topStats">0张 · 4×4</div>
     </div>
@@ -1251,11 +894,11 @@
                 </div>
 
                 <div class="btn-row-2" style="margin-top:8px;">
-                    <label class="file-label-btn">
+                    <label class="file-label-btn" id="addImgLabelBtn">
                         <input type="file" id="file" class="sr-file-input" multiple accept="image/*">
                         <span class="btn small">
                             <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-                            添加图片 (<span id="count">0</span>)
+                            添加 / 拖入图片 (<span id="count">0</span>)
                         </span>
                     </label>
                     <button id="clearImagesBtn" class="btn small soft-red hide" style="flex:0.55;" onclick="clearAllImages()">
@@ -1326,11 +969,11 @@
                 </div>
 
                 <div id="watermarkPanel" class="panel-inner hide">
-                    <label class="file-label-btn">
+                    <label class="file-label-btn" id="wmUploadLabel">
                         <input type="file" id="watermarkFile" class="sr-file-input" accept="image/png,image/webp,image/svg+xml,image/jpeg">
                         <span class="btn small orange">
                             <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                            添加水印图片（上传即自动保存）
+                            添加 / 拖入水印图片（自动保存）
                         </span>
                     </label>
                     <div class="wm-list" id="wmList"></div>
@@ -1524,39 +1167,50 @@
         </div>
 
         <div class="right-col">
-            <!-- 图片实时预览区 -->
-            <div class="box hide" id="card-preview">
+            <!-- 图片实时预览与拖拽区 -->
+            <div class="box" id="card-preview">
                 <div class="box-head">
                     <div style="display:flex;align-items:center;gap:8px;">
                         <span class="title-ico">
                             <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
                         </span>
-                        <span class="box-title-txt">图片实时预览</span>
+                        <span class="box-title-txt">图片工作台与实时预览</span>
                     </div>
-                    <span class="box-sub-txt" id="previewWmHint">支持单图微调水印</span>
+                    <span class="box-sub-txt" id="previewWmHint">支持直接拖入图片 · 支持单图微调水印</span>
                 </div>
+
+                <label for="file" class="drop-zone-empty" id="dropZoneEmpty">
+                    <div class="drop-zone-ico">
+                        <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    </div>
+                    <div class="drop-zone-title">将图片拖拽到此处，或点击选择图片</div>
+                    <div class="drop-zone-sub">支持多选 / 拖入文件夹内多图 / 任意位置拖放添加</div>
+                </label>
+
                 <div id="fullWmBanner" class="info-bar orange hide" style="margin-top:10px;margin-bottom:0;">
                     已开启「整张拼图(全屏)」水印，点击生成后将整图覆盖（可在水印编辑中预览全屏效果）
                 </div>
-                <div id="preview"></div>
+                <div id="preview" class="hide"></div>
             </div>
 
             <!-- 7. 生成与结果区 -->
             <div class="box" id="card-results">
                 <div class="info-bar neutral" id="msg" style="margin-top:0;">请先添加图片</div>
-                <button class="btn" onclick="generateAll(false)">
-                    <svg class="ico" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>
-                    开始生成拼图
-                </button>
-                <button class="btn orange" style="margin-top:10px;" onclick="generateAll(true)">
-                    <svg class="ico" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-                    仅生成未售出 (二轮选单)
-                </button>
+                <div class="desktop-action-row">
+                    <button class="btn" onclick="generateAll(false)">
+                        <svg class="ico" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>
+                        开始生成拼图
+                    </button>
+                    <button class="btn orange" onclick="generateAll(true)">
+                        <svg class="ico" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                        仅生成未售出 (二轮选单)
+                    </button>
+                    <button class="btn small soft-red" style="height:44px;" onclick="location.reload()">
+                        <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                        刷新
+                    </button>
+                </div>
                 <div id="resultsContainer"></div>
-                <button class="btn small soft-red" style="margin-top:12px;" onclick="location.reload()">
-                    <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-                    刷新页面
-                </button>
             </div>
         </div>
     </div>
@@ -1564,7 +1218,7 @@
     <div class="watermark-foot">玉灵溪祝各位老师用的愉快</div>
 </div>
 
-<!-- 底部悬浮快捷生成栏 -->
+<!-- 移动端底部快捷生成栏 -->
 <div class="floating-bar">
     <div class="floating-inner">
         <button class="btn orange" style="flex:0.9;" onclick="generateAll(true)">
@@ -1734,6 +1388,68 @@ function buildItems(onlyUnsold) {
     return items;
 }
 
+/* ========== 全局与区域拖拽添加图片 / 水印 ========== */
+function filterImageFiles(fileList) {
+    return Array.from(fileList || []).filter(function(f) {
+        if (f.type && f.type.indexOf('image/') === 0) return true;
+        return /\.(png|jpe?g|webp|gif|bmp|svg|avif)$/i.test(f.name || '');
+    });
+}
+
+(function initDragAndDrop() {
+    var dragCounter = 0;
+    var overlay = document.getElementById('globalDropOverlay');
+    var dropZone = document.getElementById('dropZoneEmpty');
+
+    function hasDraggedFiles(e) {
+        if (!e.dataTransfer || !e.dataTransfer.types) return false;
+        return Array.from(e.dataTransfer.types).indexOf('Files') !== -1;
+    }
+
+    document.addEventListener('dragenter', function(e) {
+        if (!hasDraggedFiles(e)) return;
+        e.preventDefault();
+        dragCounter++;
+        overlay.classList.remove('hide');
+        if (dropZone) dropZone.classList.add('drag-over');
+    });
+
+    document.addEventListener('dragover', function(e) {
+        if (!hasDraggedFiles(e)) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'copy';
+    });
+
+    document.addEventListener('dragleave', function(e) {
+        if (!hasDraggedFiles(e)) return;
+        dragCounter--;
+        if (dragCounter <= 0) {
+            dragCounter = 0;
+            overlay.classList.add('hide');
+            if (dropZone) dropZone.classList.remove('drag-over');
+        }
+    });
+
+    document.addEventListener('drop', function(e) {
+        if (!hasDraggedFiles(e)) return;
+        e.preventDefault();
+        dragCounter = 0;
+        overlay.classList.add('hide');
+        if (dropZone) dropZone.classList.remove('drag-over');
+
+        var imgFiles = filterImageFiles(e.dataTransfer.files);
+        if (imgFiles.length === 0) {
+            showToast('未检测到图片文件');
+            return;
+        }
+        if (e.target && e.target.closest && e.target.closest('#wmUploadLabel')) {
+            handleWatermarkFileUpload(imgFiles[0]);
+        } else {
+            processFiles(imgFiles);
+        }
+    });
+})();
+
 /* ========== 全局水印编辑器 ========== */
 var tempWatermarkImg = null;
 var tempWatermarkName = '';
@@ -1754,7 +1470,7 @@ function toggleWatermarkMode() {
 }
 
 document.getElementById('file').addEventListener('change', function(e) {
-    var files = Array.from(e.target.files);
+    var files = filterImageFiles(e.target.files);
     if (files.length > 0) processFiles(files);
     this.value = '';
 });
@@ -1773,9 +1489,7 @@ function readFileAsImage(file) {
     });
 }
 
-document.getElementById('watermarkFile').addEventListener('change', async function(e) {
-    var file = e.target.files[0];
-    this.value = '';
+async function handleWatermarkFileUpload(file) {
     if (!file) return;
     try {
         var img = await readFileAsImage(file);
@@ -1806,6 +1520,12 @@ document.getElementById('watermarkFile').addEventListener('change', async functi
         console.error(err);
         alert('水印图片读取失败，请重试');
     }
+}
+
+document.getElementById('watermarkFile').addEventListener('change', function(e) {
+    var file = e.target.files[0];
+    this.value = '';
+    handleWatermarkFileUpload(file);
 });
 
 document.getElementById('replaceWatermarkFile').addEventListener('change', async function(e) {
@@ -3036,7 +2756,7 @@ function updateInfo() {
     var label = layoutSel.value === 'custom' ? (dims.r + '×' + dims.c) : (layoutSel.value + '×' + layoutSel.value);
     document.getElementById('topStats').innerText = images.length + '张 · ' + label;
     if (images.length === 0) {
-        msgBox.innerText = '请先添加图片';
+        msgBox.innerText = '请先添加或拖入图片';
         return;
     }
     var perPage = dims.perPage;
@@ -3093,8 +2813,8 @@ function buildThumbWatermarkHTML(originalIndex) {
 }
 
 function rebuildPreview() {
-    var previewCard = document.getElementById('card-preview');
     var preview = document.getElementById('preview');
+    var dropZoneEmpty = document.getElementById('dropZoneEmpty');
     preview.innerHTML = '';
 
     var wmOn = document.getElementById('watermarkToggle').checked;
@@ -3102,13 +2822,16 @@ function rebuildPreview() {
     document.getElementById('fullWmBanner').classList.toggle('hide', !hasFullWm);
 
     if (images.length === 0) {
-        previewCard.classList.add('hide');
+        preview.classList.add('hide');
+        if (dropZoneEmpty) dropZoneEmpty.classList.remove('hide');
         document.getElementById('count').innerText = '0';
         document.getElementById('clearImagesBtn').classList.add('hide');
         updateInfo();
         return;
     }
-    previewCard.classList.remove('hide');
+
+    if (dropZoneEmpty) dropZoneEmpty.classList.add('hide');
+    preview.classList.remove('hide');
 
     var items = buildItems(false);
     var badgeStyle = getPreviewPriceBadgeStyle();
@@ -3285,7 +3008,7 @@ async function deleteArchive() {
 }
 
 async function processFiles(files) {
-    if (files.length === 0) return;
+    if (!files || files.length === 0) return;
     showLoading('加载图片...');
     files.sort(function(a, b) {
         return (a.name || '').localeCompare(b.name || '', undefined, { numeric: true, sensitivity: 'base' });
@@ -3307,9 +3030,9 @@ async function processFiles(files) {
         buildIndividualPriceInputs();
     }
     hideLoading();
+    if (newImages.length > 0) showToast('已添加 ' + newImages.length + ' 张图片');
 }
 
-/* 导入图片：未超尺寸和体积限制时无损直通，超限时用 0.94 高画质缩放 */
 function loadImageAndCompress(file) {
     return new Promise(function(resolve, reject) {
         var reader = new FileReader();
@@ -3437,7 +3160,6 @@ function renderBatchView(container) {
     container.appendChild(wrapper);
 }
 
-/* ========== 原生双指 + 电脑鼠标拖拽/滚轮缩放预览引擎 ========== */
 var pzScale = 1, pzX = 0, pzY = 0;
 var pzStartDist = 0, pzStartScale = 1;
 var pzIsPanning = false, pzStartX = 0, pzStartY = 0;
@@ -3706,7 +3428,6 @@ function drawSingleGrid(batch, r, c) {
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            /* Pass 1: 底图 + 遮罩 + 单格水印 */
             batch.forEach(function(item, i) {
                 var col = i % c;
                 var row = Math.floor(i / c);
@@ -3782,7 +3503,6 @@ function drawSingleGrid(batch, r, c) {
                 }
             });
 
-            /* Pass 1.5: 整张拼图(全屏)水印 */
             if (watermarkEnabled) {
                 watermarkList.forEach(function(wmCfg) {
                     if (!wmCfg || !wmCfg.enabled || !wmCfg.img || wmCfg.scope !== 'full') return;
@@ -3804,7 +3524,6 @@ function drawSingleGrid(batch, r, c) {
                 });
             }
 
-            /* Pass 2: 序号与标价 */
             batch.forEach(function(item, i) {
                 var col = i % c;
                 var row = Math.floor(i / c);
