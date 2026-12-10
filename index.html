@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#eef2f7">
-    <title>玉灵溪拼图工具 v2.6</title>
+    <title>玉灵溪拼图工具 v2.7</title>
     <style>
         :root {
             --bg: #eef2f7;
@@ -43,7 +43,6 @@
 
         .container { max-width: 720px; margin: 0 auto; }
 
-        /* 手机端单栏顺序 */
         .workspace-grid { display: flex; flex-direction: column; }
         .left-col, .right-col { display: contents; }
         #card-canvas { order: 1; }
@@ -55,13 +54,12 @@
         #card-archive { order: 7; }
         #card-results { order: 8; }
 
-        /* 电脑端宽屏双栏 */
         @media (min-width: 960px) {
             body { padding: 18px 24px 28px; }
-            .container { max-width: min(1400px, 96vw); }
+            .container { max-width: min(1420px, 96vw); }
             .workspace-grid {
                 display: grid;
-                grid-template-columns: 410px minmax(0, 1fr);
+                grid-template-columns: 420px minmax(0, 1fr);
                 gap: 16px;
                 align-items: start;
             }
@@ -224,12 +222,14 @@
         .btn:hover { opacity: 0.96; }
         .btn:active { transform: scale(0.98); opacity: 0.92; }
         .btn.small { height: 38px; font-size: 13px; border-radius: 10px; }
+        .btn.mini-pill { height: 28px; width: auto; padding: 0 10px; font-size: 12px; border-radius: 999px; box-shadow: none; }
         .btn.green { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 4px 12px rgba(16, 185, 129, 0.22); }
         .btn.orange { background: linear-gradient(135deg, #f59e0b, #ea580c); box-shadow: 0 4px 12px rgba(245, 158, 11, 0.22); }
         .btn.indigo { background: linear-gradient(135deg, #6366f1, #4f46e5); box-shadow: 0 4px 12px rgba(99, 102, 241, 0.22); }
         .btn.purple { background: linear-gradient(135deg, #a855f7, #7e22ce); box-shadow: 0 4px 12px rgba(168, 85, 247, 0.22); }
         .btn.soft-red { background: #fef2f2; color: var(--red); border: 1px solid #fecaca; box-shadow: none; }
         .btn.soft-gray { background: var(--sub-bg); color: var(--ink-2); border: 1px solid var(--border); box-shadow: none; }
+        .btn.soft-blue { background: #eff6ff; color: var(--primary-deep); border: 1px solid #bfdbfe; box-shadow: none; }
         .btn-row-2 { display: flex; gap: 10px; margin-top: 10px; }
         .btn-row-2 .btn { flex: 1; }
         .btn-row-3 { display: flex; gap: 8px; margin-bottom: 10px; }
@@ -256,13 +256,12 @@
         .info-bar.danger { color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; }
         .info-bar.neutral { color: var(--ink-2); background: var(--sub-bg); border: 1px solid var(--border); }
 
-        /* 拖拽导入空状态区 */
         .drop-zone-empty {
             margin-top: 10px;
             border: 2px dashed #cbd5e1;
             border-radius: 14px;
             background: var(--sub-bg);
-            padding: 34px 16px;
+            padding: 36px 16px;
             text-align: center;
             cursor: pointer;
             transition: all 0.18s;
@@ -286,52 +285,31 @@
         }
         .drop-zone-title { font-size: 14px; font-weight: 700; color: var(--ink); }
         .drop-zone-sub { font-size: 12px; color: var(--ink-3); }
-        @media (max-width: 959px) {
-            .drop-zone-empty { display: none; }
-        }
+        @media (max-width: 959px) { .drop-zone-empty { display: none; } }
 
-        /* 全局拖拽遮罩 */
         .global-drop-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 6500;
-            background: rgba(37, 99, 235, 0.18);
-            backdrop-filter: blur(4px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
-            pointer-events: none;
+            position: fixed; inset: 0; z-index: 6500;
+            background: rgba(37, 99, 235, 0.18); backdrop-filter: blur(4px);
+            display: flex; align-items: center; justify-content: center;
+            padding: 24px; pointer-events: none;
         }
         .global-drop-box {
             background: rgba(255, 255, 255, 0.96);
-            border: 3px dashed var(--primary);
-            border-radius: 24px;
-            padding: 40px 56px;
-            text-align: center;
+            border: 3px dashed var(--primary); border-radius: 24px;
+            padding: 40px 56px; text-align: center;
             box-shadow: 0 20px 60px rgba(37, 99, 235, 0.25);
         }
         .global-drop-box h2 { margin: 12px 0 6px; font-size: 20px; color: var(--primary-deep); }
         .global-drop-box p { margin: 0; font-size: 13px; color: var(--ink-2); }
 
-        /* 缩略图预览区 */
         #preview {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 8px;
-            margin-top: 10px;
-            max-height: 48vh;
-            overflow-y: auto;
-            background: var(--sub-bg);
-            border: 1px solid var(--border);
-            padding: 8px;
-            border-radius: 12px;
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+            margin-top: 10px; max-height: 48vh; overflow-y: auto;
+            background: var(--sub-bg); border: 1px solid var(--border);
+            padding: 8px; border-radius: 12px;
         }
         @media (min-width: 768px) {
-            #preview {
-                grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-                max-height: 54vh;
-            }
+            #preview { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); max-height: 54vh; }
         }
         .thumb {
             background: #e2e8f0; border-radius: 10px; overflow: hidden;
@@ -370,7 +348,6 @@
             display: flex; align-items: center; justify-content: center;
         }
 
-        /* 水印列表 */
         .wm-list { margin-top: 10px; }
         .wm-item {
             display: flex; align-items: center; gap: 10px; padding: 9px;
@@ -433,7 +410,7 @@
             background: var(--sub-bg); border: 1px solid var(--border);
             border-radius: 10px; padding: 8px 12px; margin-bottom: 10px;
         }
-        .range-row label { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 12px; }
+        .range-row label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-size: 12px; gap: 8px; }
         .range-row input[type="range"] { width: 100%; accent-color: var(--primary); }
 
         .result-item { border-top: 1px dashed var(--border); margin-top: 16px; padding-top: 14px; }
@@ -454,10 +431,10 @@
         }
         .watermark-editor, .per-wm-editor {
             background: #fff; border-radius: 20px; padding: 18px;
-            max-width: 420px; width: 100%; max-height: 90vh; overflow-y: auto;
+            max-width: 420px; width: 100%; max-height: 92vh; overflow-y: auto;
             box-shadow: 0 24px 60px rgba(0,0,0,0.35);
         }
-        @media (min-width: 680px) { .watermark-editor, .per-wm-editor { max-width: 560px; padding: 22px; } }
+        @media (min-width: 680px) { .watermark-editor, .per-wm-editor { max-width: min(740px, 92vw); padding: 22px; } }
         .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
         .modal-head h3 { margin: 0; font-size: 16px; color: var(--ink); display: flex; align-items: center; gap: 7px; }
         .close-watermark-btn {
@@ -466,8 +443,8 @@
             display: flex; align-items: center; justify-content: center;
         }
         .watermark-preview-box, .per-wm-preview {
-            width: min(100%, calc(42vh * var(--preview-ratio, 1)));
-            max-width: 100%; max-height: 42vh; aspect-ratio: var(--preview-ratio, 1);
+            width: min(100%, calc(48vh * var(--preview-ratio, 1)));
+            max-width: 100%; max-height: 48vh; aspect-ratio: var(--preview-ratio, 1);
             background:
                 linear-gradient(45deg, #e2e8f0 25%, transparent 25%, transparent 75%, #e2e8f0 75%),
                 linear-gradient(45deg, #e2e8f0 25%, transparent 25%, transparent 75%, #e2e8f0 75%);
@@ -488,17 +465,12 @@
         }
         .wm-full-bg-grid img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
         .wm-full-bg-grid .empty-cell { background: #f1f5f9; border: 1px dashed #cbd5e1; }
-        .watermark-size-row {
-            display: flex; align-items: center; justify-content: space-between;
-            margin-bottom: 10px; background: var(--sub-bg); padding: 8px 12px;
-            border-radius: 10px; border: 1px solid var(--border);
-        }
-        .watermark-size-row span.label-txt { font-size: 13px; color: var(--ink-2); font-weight: 600; }
-        .pct-input-wrap { display: flex; align-items: center; gap: 4px; color: var(--ink); font-weight: 600; font-size: 14px; }
-        .pct-input-wrap input[type="number"] {
-            width: 78px; height: 32px; text-align: center; font-weight: 700;
-            color: var(--primary-deep); border: 1px solid #bfdbfe; border-radius: 8px;
-            background: #fff; padding: 0 4px; flex: none;
+
+        .pct-inline-input {
+            width: 68px !important; height: 26px !important; text-align: center; font-weight: 700;
+            color: var(--primary-deep) !important; border: 1px solid #bfdbfe !important;
+            border-radius: 6px !important; background: #fff !important; padding: 0 4px !important; flex: none !important;
+            font-size: 13px !important;
         }
         .wm-bg-switcher {
             background: var(--sub-bg); border: 1px solid var(--border);
@@ -569,7 +541,6 @@
             display: inline-flex; align-items: center; gap: 5px;
         }
 
-        /* 移动端底部悬浮生成栏（桌面端自动隐藏） */
         .floating-bar {
             position: fixed; left: 0; right: 0; bottom: 0; z-index: 80;
             background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(14px);
@@ -609,7 +580,7 @@
             <svg style="width:28px;height:28px;stroke:currentColor;stroke-width:2;fill:none;" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
         </div>
         <h2>松开鼠标即可导入图片</h2>
-        <p>支持一次拖入多张图片（拖到左侧“添加水印”按钮上可直接设为水印）</p>
+        <p>支持一次拖入多张图片（拖到左侧“水印”上传按钮上可直接添加水印）</p>
     </div>
 </div>
 
@@ -683,13 +654,17 @@
             </button>
             <button class="btn small orange" id="tileBtn" onclick="toggleTile()">平铺:关</button>
         </div>
-        <div class="watermark-size-row">
-            <span class="label-txt">水印大小</span>
-            <div class="pct-input-wrap">
-                <input type="number" id="watermarkSizeInput" min="1" max="1000" value="100" inputmode="numeric" oninput="updateWatermarkSize()">
-                <span>%</span>
-            </div>
+
+        <div class="range-row">
+            <label>
+                <span>水印大小</span>
+                <span style="display:inline-flex;align-items:center;gap:4px;">
+                    <input type="number" class="pct-inline-input" id="watermarkSizeInput" min="1" max="1000" value="100" inputmode="numeric" oninput="updateWatermarkSizeFromInput()">%
+                </span>
+            </label>
+            <input type="range" id="watermarkSizeSlider" min="3" max="500" value="100" oninput="updateWatermarkSizeFromSlider()">
         </div>
+
         <div class="range-row">
             <label><span>透明度</span><span id="watermarkOpacityLabel">100%</span></label>
             <input type="range" id="watermarkOpacitySlider" min="5" max="100" value="100" oninput="updateWatermarkOpacity()">
@@ -744,12 +719,13 @@
             </button>
             <button class="btn small orange" id="maskImgTileBtn" onclick="toggleMaskImgTile()">平铺:关</button>
         </div>
-        <div class="watermark-size-row">
-            <span class="label-txt">遮罩图片大小</span>
-            <div class="pct-input-wrap">
-                <input type="number" id="maskImgSizeInput" min="1" max="1000" value="100" inputmode="numeric" oninput="updateMaskImgSize()">
-                <span>%</span>
-            </div>
+        <div class="range-row">
+            <label>
+                <span>遮罩图片大小</span>
+                <span style="display:inline-flex;align-items:center;gap:4px;">
+                    <input type="number" class="pct-inline-input" id="maskImgSizeInput" min="1" max="1000" value="100" inputmode="numeric" oninput="updateMaskImgSize()">%
+                </span>
+            </label>
         </div>
         <div class="btn-row-2">
             <button class="btn small soft-gray" onclick="cancelMaskImgEdit()">取消</button>
@@ -784,12 +760,14 @@
             </button>
             <button class="btn small orange" id="perWmTileBtn" onclick="perWmToggleTile()">平铺:关</button>
         </div>
-        <div class="watermark-size-row">
-            <span class="label-txt">水印大小</span>
-            <div class="pct-input-wrap">
-                <input type="number" id="perWmSizeInput" min="1" max="1000" value="100" inputmode="numeric" oninput="updatePerWmSize()">
-                <span>%</span>
-            </div>
+        <div class="range-row">
+            <label>
+                <span>水印大小</span>
+                <span style="display:inline-flex;align-items:center;gap:4px;">
+                    <input type="number" class="pct-inline-input" id="perWmSizeInput" min="1" max="1000" value="100" inputmode="numeric" oninput="updatePerWmSizeFromInput()">%
+                </span>
+            </label>
+            <input type="range" id="perWmSizeSlider" min="3" max="500" value="100" oninput="updatePerWmSizeFromSlider()">
         </div>
         <div class="range-row">
             <label><span>透明度</span><span id="perWmOpacityLabel">--</span></label>
@@ -847,7 +825,7 @@
             <div class="header-logo">
                 <svg class="ico ico-lg" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
             </div>
-            <h1>玉灵溪拼图工具 <span class="ver-badge">v2.6</span></h1>
+            <h1>玉灵溪拼图工具 <span class="ver-badge">v2.7</span></h1>
         </div>
         <div class="header-stats" id="topStats">0张 · 4×4</div>
     </div>
@@ -926,7 +904,7 @@
 
                 <div id="numberPanel" class="panel-inner hide">
                     <div class="row">
-                        <div class="control-group" style="flex:0.75;"><label>前缀</label><input type="text" id="prefixStr" placeholder="如A-" oninput="savePrefixToStorage(); rebuildPreview();"></div>
+                        <div class="control-group" style="flex:0.75;"><label>前缀</label><input type="text" id="prefixStr" placeholder="如A-" oninput="savePrefixToStorage(); onSettingChanged();"></div>
                         <div class="control-group"><label>首号</label><input type="number" id="startNo" value="1" inputmode="numeric"></div>
                         <div class="control-group"><label>字号</label><input type="number" id="fontSize" value="120" inputmode="numeric"></div>
                     </div>
@@ -1000,7 +978,7 @@
                     <div class="row">
                         <div class="control-group">
                             <label>位置</label>
-                            <select id="pricePos" onchange="savePriceConfigToStorage(); rebuildPreview();">
+                            <select id="pricePos" onchange="savePriceConfigToStorage(); onSettingChanged();">
                                 <option value="top-left">左上</option>
                                 <option value="top-center">上中</option>
                                 <option value="top-right" selected>右上</option>
@@ -1011,7 +989,7 @@
                         </div>
                         <div class="control-group">
                             <label>大小</label>
-                            <input type="number" id="priceSize" value="80" min="20" max="300" inputmode="numeric" oninput="savePriceConfigToStorage(); rebuildPreview();">
+                            <input type="number" id="priceSize" value="80" min="20" max="300" inputmode="numeric" oninput="savePriceConfigToStorage(); onSettingChanged();">
                         </div>
                     </div>
 
@@ -1025,11 +1003,11 @@
                             </button>
                         </div>
                         <div class="color-chip">
-                            <input type="color" id="priceBgColor" value="#ef4444" oninput="savePriceConfigToStorage(); rebuildPreview();">
+                            <input type="color" id="priceBgColor" value="#ef4444" oninput="savePriceConfigToStorage(); onSettingChanged();">
                             <label>背景</label>
                         </div>
                         <div class="color-chip">
-                            <input type="color" id="priceTextColor" value="#ffffff" oninput="savePriceConfigToStorage(); rebuildPreview();">
+                            <input type="color" id="priceTextColor" value="#ffffff" oninput="savePriceConfigToStorage(); onSettingChanged();">
                             <label>文字</label>
                         </div>
                     </div>
@@ -1176,7 +1154,10 @@
                         </span>
                         <span class="box-title-txt">图片工作台与实时预览</span>
                     </div>
-                    <span class="box-sub-txt" id="previewWmHint">支持直接拖入图片 · 支持单图微调水印</span>
+                    <button type="button" class="btn mini-pill soft-blue hide" id="previewFullPageBtn" onclick="previewFirstPageFull()">
+                        <svg class="ico ico-xs" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        预览整图效果
+                    </button>
                 </div>
 
                 <label for="file" class="drop-zone-empty" id="dropZoneEmpty">
@@ -1184,11 +1165,11 @@
                         <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                     </div>
                     <div class="drop-zone-title">将图片拖拽到此处，或点击选择图片</div>
-                    <div class="drop-zone-sub">支持多选 / 拖入文件夹内多图 / 任意位置拖放添加</div>
+                    <div class="drop-zone-sub">支持多选 / 任意位置拖放添加图片</div>
                 </label>
 
                 <div id="fullWmBanner" class="info-bar orange hide" style="margin-top:10px;margin-bottom:0;">
-                    已开启「整张拼图(全屏)」水印，点击生成后将整图覆盖（可在水印编辑中预览全屏效果）
+                    已开启「整张拼图(全屏)」水印，可点右上角「预览整图效果」直接看真实整图效果
                 </div>
                 <div id="preview" class="hide"></div>
             </div>
@@ -1244,6 +1225,7 @@ var prices = {};
 var priceShape = 'round';
 var watermarkList = [];
 var editingWatermarkId = null;
+var editingIsNewUpload = false;
 var generatedCanvases = [];
 var maskType = 'black';
 var maskOpacity = 1;
@@ -1268,6 +1250,18 @@ function showToast(text) {
     t.classList.remove('hide');
     clearTimeout(t._timer);
     t._timer = setTimeout(function() { t.classList.add('hide'); }, 2200);
+}
+
+function clearStaleResults() {
+    if (generatedCanvases.length > 0 || document.getElementById('resultsContainer').innerHTML !== '') {
+        generatedCanvases = [];
+        document.getElementById('resultsContainer').innerHTML = '';
+    }
+}
+
+function onSettingChanged() {
+    clearStaleResults();
+    rebuildPreview();
 }
 
 function toggleFold(name) {
@@ -1297,25 +1291,25 @@ function toggleNumberMode() {
     var on = document.getElementById('numberToggle').checked;
     document.getElementById('numberPanel').classList.toggle('hide', !on);
     document.getElementById('fold-btn-number').textContent = on ? '收起' : '展开';
-    rebuildPreview();
+    onSettingChanged();
 }
 
 document.getElementById('sameStartToggle').addEventListener('change', function() {
     document.getElementById('sameStartHint').classList.toggle('hide', !this.checked);
-    rebuildPreview();
+    onSettingChanged();
     if (document.getElementById('priceToggle').checked && document.getElementById('priceMode').value === 'individual') {
         buildIndividualPriceInputs();
     }
 });
 
-document.getElementById('fontSize').addEventListener('input', function() { rebuildPreview(); });
-document.getElementById('fontColor').addEventListener('input', function() { rebuildPreview(); });
-document.getElementById('strokeColor').addEventListener('input', function() { rebuildPreview(); });
+document.getElementById('fontSize').addEventListener('input', onSettingChanged);
+document.getElementById('fontColor').addEventListener('input', onSettingChanged);
+document.getElementById('strokeColor').addEventListener('input', onSettingChanged);
 
 function onRatioChange() {
     var r = parseFloat(document.getElementById('ratio').value) || 1;
     document.documentElement.style.setProperty('--cell-ratio', r);
-    rebuildPreview();
+    onSettingChanged();
 }
 
 function parseNumberRange(input) {
@@ -1388,7 +1382,7 @@ function buildItems(onlyUnsold) {
     return items;
 }
 
-/* ========== 全局与区域拖拽添加图片 / 水印 ========== */
+/* ========== 全局拖拽添加图片 / 水印（防卡死版） ========== */
 function filterImageFiles(fileList) {
     return Array.from(fileList || []).filter(function(f) {
         if (f.type && f.type.indexOf('image/') === 0) return true;
@@ -1397,45 +1391,54 @@ function filterImageFiles(fileList) {
 }
 
 (function initDragAndDrop() {
-    var dragCounter = 0;
     var overlay = document.getElementById('globalDropOverlay');
     var dropZone = document.getElementById('dropZoneEmpty');
+    var hideTimer = null;
 
     function hasDraggedFiles(e) {
         if (!e.dataTransfer || !e.dataTransfer.types) return false;
         return Array.from(e.dataTransfer.types).indexOf('Files') !== -1;
     }
 
+    function showDropOverlay() {
+        overlay.classList.remove('hide');
+        if (dropZone) dropZone.classList.add('drag-over');
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(hideDropOverlay, 450);
+    }
+
+    function hideDropOverlay() {
+        clearTimeout(hideTimer);
+        overlay.classList.add('hide');
+        if (dropZone) dropZone.classList.remove('drag-over');
+    }
+
     document.addEventListener('dragenter', function(e) {
         if (!hasDraggedFiles(e)) return;
         e.preventDefault();
-        dragCounter++;
-        overlay.classList.remove('hide');
-        if (dropZone) dropZone.classList.add('drag-over');
+        showDropOverlay();
     });
 
     document.addEventListener('dragover', function(e) {
         if (!hasDraggedFiles(e)) return;
         e.preventDefault();
         e.dataTransfer.dropEffect = 'copy';
+        showDropOverlay();
     });
 
     document.addEventListener('dragleave', function(e) {
-        if (!hasDraggedFiles(e)) return;
-        dragCounter--;
-        if (dragCounter <= 0) {
-            dragCounter = 0;
-            overlay.classList.add('hide');
-            if (dropZone) dropZone.classList.remove('drag-over');
+        if (!e.relatedTarget || e.relatedTarget === document.documentElement) {
+            hideDropOverlay();
         }
     });
+
+    document.addEventListener('dragend', hideDropOverlay);
+    window.addEventListener('blur', hideDropOverlay);
 
     document.addEventListener('drop', function(e) {
         if (!hasDraggedFiles(e)) return;
         e.preventDefault();
-        dragCounter = 0;
-        overlay.classList.add('hide');
-        if (dropZone) dropZone.classList.remove('drag-over');
+        hideDropOverlay();
 
         var imgFiles = filterImageFiles(e.dataTransfer.files);
         if (imgFiles.length === 0) {
@@ -1466,7 +1469,7 @@ function toggleWatermarkMode() {
     var on = document.getElementById('watermarkToggle').checked;
     document.getElementById('watermarkPanel').classList.toggle('hide', !on);
     document.getElementById('fold-btn-watermark').textContent = on ? '收起' : '展开';
-    rebuildPreview();
+    onSettingChanged();
 }
 
 document.getElementById('file').addEventListener('change', function(e) {
@@ -1513,9 +1516,9 @@ async function handleWatermarkFileUpload(file) {
 
         await saveWatermarkListToStorage();
         renderWmList();
-        rebuildPreview();
-        showToast('水印已上传并自动保存到本地');
-        editWatermarkById(newId);
+        onSettingChanged();
+        showToast('水印已上传并自动保存');
+        editWatermarkById(newId, true);
     } catch (err) {
         console.error(err);
         alert('水印图片读取失败，请重试');
@@ -1539,26 +1542,19 @@ document.getElementById('replaceWatermarkFile').addEventListener('change', async
             tempWatermarkName = file.name ? file.name.replace(/\.[^/.]+$/, '') : tempWatermarkName;
             document.getElementById('watermarkNameInput').value = tempWatermarkName;
         }
-        var existing = watermarkList.find(function(w) { return w.id === editingWatermarkId; });
-        if (existing) {
-            existing.img = img;
-            existing.name = document.getElementById('watermarkNameInput').value.trim() || existing.name;
-            await saveWatermarkListToStorage();
-            renderWmList();
-            rebuildPreview();
-        }
         renderWatermarkPreview();
-        showToast('已更换水印图片并保存');
+        showToast('已替换预览图，点「保存确定」生效');
     } catch (err) {
         alert('更换水印图片失败');
     }
 });
 
-function editWatermarkById(id) {
+function editWatermarkById(id, isNew) {
     var idx = watermarkList.findIndex(function(w) { return w.id === id; });
     if (idx === -1) return;
     var wm = watermarkList[idx];
     editingWatermarkId = id;
+    editingIsNewUpload = !!isNew;
     tempWatermarkImg = wm.img;
     tempWatermarkName = wm.name || ('水印 ' + (idx + 1));
     tempWatermarkX = wm.x; tempWatermarkY = wm.y;
@@ -1601,7 +1597,7 @@ function updateWmBgStatusUI() {
     var statusEl = document.getElementById('wmBgStatusText');
     var jumpInput = document.getElementById('wmBgJumpInput');
     var box = document.getElementById('watermarkPreviewBox');
-    box.classList.remove('bg-dark', 'bg-light');
+    box.classList.remove('bg-dark');
 
     if (wmPreviewBgIndex === -2) {
         box.classList.add('bg-dark');
@@ -1645,14 +1641,9 @@ function clearWmBg(mode) {
 function jumpToWmBg() {
     if (images.length === 0) { alert('请先上传需要拼图的图片'); return; }
     var val = parseInt(document.getElementById('wmBgJumpInput').value, 10);
-    if (isNaN(val) || val < 1) {
-        wmPreviewBgIndex = 0;
-    } else if (val > images.length) {
-        alert('该数字超过已上传图片序号');
-        wmPreviewBgIndex = 0;
-    } else {
-        wmPreviewBgIndex = val - 1;
-    }
+    if (isNaN(val) || val < 1) wmPreviewBgIndex = 0;
+    else if (val > images.length) { alert('该数字超过已上传图片序号'); wmPreviewBgIndex = 0; }
+    else wmPreviewBgIndex = val - 1;
     updateWmBgStatusUI();
     renderWatermarkPreview();
 }
@@ -1686,6 +1677,12 @@ function bindPointerDragBox(boxEl, onMoveXY) {
     };
 }
 
+function syncWmSizeControls() {
+    var pct = Math.round(tempWatermarkSize * 100);
+    document.getElementById('watermarkSizeInput').value = pct;
+    document.getElementById('watermarkSizeSlider').value = Math.min(500, Math.max(3, pct));
+}
+
 function showWatermarkEditor() {
     var editor = document.getElementById('watermarkEditor');
     editor.classList.remove('hide');
@@ -1694,7 +1691,7 @@ function showWatermarkEditor() {
     updatePreviewBoxRatio();
     previewBox.innerHTML = '';
     document.getElementById('watermarkNameInput').value = tempWatermarkName || '';
-    document.getElementById('watermarkSizeInput').value = Math.round(tempWatermarkSize * 100);
+    syncWmSizeControls();
     document.getElementById('watermarkOpacitySlider').value = Math.round(tempWatermarkOpacity * 100);
     document.getElementById('blendToggle').checked = tempBlendEnabled;
     document.getElementById('blendModeSelect').value = tempBlendMode;
@@ -1709,10 +1706,19 @@ function showWatermarkEditor() {
     requestAnimationFrame(function() { renderWatermarkPreview(); });
 }
 
-function updateWatermarkSize() {
+function updateWatermarkSizeFromInput() {
     var val = parseFloat(document.getElementById('watermarkSizeInput').value);
     if (isNaN(val) || val <= 0) return;
     tempWatermarkSize = val / 100;
+    document.getElementById('watermarkSizeSlider').value = Math.min(500, Math.max(3, val));
+    renderWatermarkPreview();
+}
+
+function updateWatermarkSizeFromSlider() {
+    var val = parseFloat(document.getElementById('watermarkSizeSlider').value);
+    if (isNaN(val) || val <= 0) return;
+    tempWatermarkSize = val / 100;
+    document.getElementById('watermarkSizeInput').value = Math.round(val);
     renderWatermarkPreview();
 }
 
@@ -1736,7 +1742,7 @@ function fillWatermark() {
     tempWatermarkSize = tempWatermarkRepeat ? 0.15 : ((wmRatio >= ratio) ? 1.0 : ratio / wmRatio);
     tempWatermarkX = 0.5;
     tempWatermarkY = 0.5;
-    document.getElementById('watermarkSizeInput').value = Math.round(tempWatermarkSize * 100);
+    syncWmSizeControls();
     renderWatermarkPreview();
 }
 
@@ -1833,25 +1839,37 @@ async function confirmWatermarkEdit() {
     if (existing) Object.assign(existing, wmData);
     else watermarkList.push(wmData);
 
+    editingIsNewUpload = false;
+    editingWatermarkId = null;
     await saveWatermarkListToStorage();
     document.getElementById('watermarkEditor').classList.add('hide');
-    editingWatermarkId = null;
     renderWmList();
-    rebuildPreview();
+    onSettingChanged();
     showToast('水印设置已保存');
 }
 
-function cancelWatermarkEdit() {
-    document.getElementById('watermarkEditor').classList.add('hide');
+async function cancelWatermarkEdit() {
+    var wasNew = editingIsNewUpload;
+    var cancelId = editingWatermarkId;
+    editingIsNewUpload = false;
     editingWatermarkId = null;
+    document.getElementById('watermarkEditor').classList.add('hide');
+
+    if (wasNew && cancelId) {
+        watermarkList = watermarkList.filter(function(w) { return w.id !== cancelId; });
+        await saveWatermarkListToStorage();
+        renderWmList();
+        onSettingChanged();
+        showToast('已取消添加该水印');
+    }
 }
 
 async function deleteEditingWatermark() {
-    if (!editingWatermarkId) { cancelWatermarkEdit(); return; }
     var idToDel = editingWatermarkId;
-    document.getElementById('watermarkEditor').classList.add('hide');
+    editingIsNewUpload = false;
     editingWatermarkId = null;
-    await deleteWatermarkById(idToDel);
+    document.getElementById('watermarkEditor').classList.add('hide');
+    if (idToDel) await deleteWatermarkById(idToDel);
 }
 
 async function deleteWatermarkById(id) {
@@ -1864,7 +1882,7 @@ async function deleteWatermarkById(id) {
     savePerWmOffsetsToStorage();
     await saveWatermarkListToStorage();
     renderWmList();
-    rebuildPreview();
+    onSettingChanged();
     showToast('已删除水印');
 }
 
@@ -1873,7 +1891,7 @@ async function toggleWatermarkEnabled(id) {
     if (wm) wm.enabled = !wm.enabled;
     await saveWatermarkListToStorage();
     renderWmList();
-    rebuildPreview();
+    onSettingChanged();
 }
 
 function renderWmList() {
@@ -1903,7 +1921,7 @@ function renderWmList() {
             '<div class="wm-item-info"><div class="wm-item-name"><span class="wm-name-txt"></span><span class="scope-tag ' + (isFull ? 'full' : '') + '">' + (isFull ? '整图全屏' : '单格') + '</span></div><div class="wm-item-desc">' + desc + '</div></div>' +
             '<div class="wm-item-actions">' +
             '<label class="switch mini"><input type="checkbox" ' + (wm.enabled ? 'checked' : '') + ' onchange="toggleWatermarkEnabled(\'' + wm.id + '\')"><span class="slider"></span></label>' +
-            '<button class="mini-icon-btn edit" onclick="editWatermarkById(\'' + wm.id + '\')" title="编辑/更换">' + editSvg + '</button>' +
+            '<button class="mini-icon-btn edit" onclick="editWatermarkById(\'' + wm.id + '\', false)" title="编辑/更换">' + editSvg + '</button>' +
             '<button class="mini-icon-btn del" onclick="deleteWatermarkById(\'' + wm.id + '\')" title="删除">' + delSvg + '</button>' +
             '</div>';
         div.querySelector('.wm-name-txt').textContent = displayName;
@@ -1930,7 +1948,6 @@ async function saveWatermarkListToStorage() {
         localStorage.removeItem('puzzleWatermark');
     } catch (e) {
         console.error('IndexedDB 保存水印失败:', e);
-        showToast('水印仅本次有效（本地存储不可用）');
     }
 }
 
@@ -2033,7 +2050,9 @@ function syncPerWmControls() {
     var globalWm = watermarkList.find(function(w) { return w.id === perWmEditingWmId; });
     if (!globalWm) return;
     var pos = getPerWmPosition(perWmEditingIndex, globalWm);
-    document.getElementById('perWmSizeInput').value = Math.round(pos.size * 100);
+    var pct = Math.round(pos.size * 100);
+    document.getElementById('perWmSizeInput').value = pct;
+    document.getElementById('perWmSizeSlider').value = Math.min(500, Math.max(3, pct));
     document.getElementById('perWmOpacitySlider').value = Math.round(pos.opacity * 100);
     document.getElementById('perWmOpacityLabel').innerText = Math.round(pos.opacity * 100) + '%';
     document.getElementById('perWmBlendToggle').checked = !!pos.blendEnabled;
@@ -2047,11 +2066,21 @@ function updatePerWmTileBtn(isRepeat) {
     btn.className = 'btn small ' + (isRepeat ? 'green' : 'orange');
 }
 
-function updatePerWmSize() {
+function updatePerWmSizeFromInput() {
     var val = parseFloat(document.getElementById('perWmSizeInput').value);
     if (isNaN(val) || val <= 0) return;
     ensurePerWmDraft();
     perWmTempOffsets[perWmEditingWmId].size = val / 100;
+    document.getElementById('perWmSizeSlider').value = Math.min(500, Math.max(3, val));
+    renderPerWmPreview();
+}
+
+function updatePerWmSizeFromSlider() {
+    var val = parseFloat(document.getElementById('perWmSizeSlider').value);
+    if (isNaN(val) || val <= 0) return;
+    ensurePerWmDraft();
+    perWmTempOffsets[perWmEditingWmId].size = val / 100;
+    document.getElementById('perWmSizeInput').value = Math.round(val);
     renderPerWmPreview();
 }
 
@@ -2095,7 +2124,9 @@ function perWmFill() {
     perWmTempOffsets[perWmEditingWmId].size = isRep ? 0.15 : ((wmRatio >= ratio) ? 1.0 : ratio / wmRatio);
     perWmTempOffsets[perWmEditingWmId].x = 0.5;
     perWmTempOffsets[perWmEditingWmId].y = 0.5;
-    document.getElementById('perWmSizeInput').value = Math.round(perWmTempOffsets[perWmEditingWmId].size * 100);
+    var pct = Math.round(perWmTempOffsets[perWmEditingWmId].size * 100);
+    document.getElementById('perWmSizeInput').value = pct;
+    document.getElementById('perWmSizeSlider').value = Math.min(500, Math.max(3, pct));
     renderPerWmPreview();
 }
 
@@ -2213,7 +2244,7 @@ function savePerWm() {
     var savedIdx = perWmEditingIndex;
     closePerWm();
     savePerWmOffsetsToStorage();
-    rebuildPreview();
+    onSettingChanged();
     showToast('已保存第 ' + (savedIdx + 1) + ' 张水印独立设置');
 }
 
@@ -2223,7 +2254,7 @@ function resetPerWm() {
     syncPerWmControls();
     renderPerWmPreview();
     savePerWmOffsetsToStorage();
-    rebuildPreview();
+    onSettingChanged();
     showToast('已重置为全局默认水印');
 }
 
@@ -2250,7 +2281,7 @@ function setPriceShape(shape) {
         b.classList.toggle('active', b.getAttribute('data-shape') === priceShape);
     });
     savePriceConfigToStorage();
-    rebuildPreview();
+    onSettingChanged();
 }
 
 function savePriceConfigToStorage() {
@@ -2292,7 +2323,7 @@ function togglePriceMode() {
     document.getElementById('pricePanel').classList.toggle('hide', !on);
     document.getElementById('fold-btn-price').textContent = on ? '收起' : '展开';
     if (on && images.length > 0) switchPriceMode();
-    rebuildPreview();
+    onSettingChanged();
 }
 
 function switchPriceMode() {
@@ -2319,7 +2350,7 @@ function applyUnifiedPrice() {
         else delete prices[item.displayNum];
     });
     savePricesToStorage();
-    rebuildPreview();
+    onSettingChanged();
 }
 
 function applyBatchPrice() {
@@ -2331,7 +2362,7 @@ function applyBatchPrice() {
     if (numbers.size === 0) { alert('没有有效的序号'); return; }
     numbers.forEach(function(numStr) { prices[numStr] = priceValue; });
     savePricesToStorage();
-    rebuildPreview();
+    onSettingChanged();
     buildIndividualPriceInputs();
     document.getElementById('batchPriceNumbers').value = '';
     document.getElementById('batchPriceValue').value = '';
@@ -2363,7 +2394,7 @@ function updateIndividualPrice(displayNum, value) {
     value = value.trim();
     if (value) prices[displayNum] = value; else delete prices[displayNum];
     savePricesToStorage();
-    rebuildPreview();
+    onSettingChanged();
 }
 
 /* ========== 遮罩模块 + 自定义遮罩图片 ========== */
@@ -2371,7 +2402,7 @@ function toggleMaskMode() {
     var on = document.getElementById('maskToggle').checked;
     document.getElementById('maskPanel').classList.toggle('hide', !on);
     document.getElementById('fold-btn-mask').textContent = on ? '收起' : '展开';
-    rebuildPreview();
+    onSettingChanged();
 }
 
 function setMaskType(type) {
@@ -2381,7 +2412,7 @@ function setMaskType(type) {
     document.getElementById('imgMaskBtn').classList.toggle('active', type === 'image');
     document.getElementById('customMaskImgBox').classList.toggle('hide', type !== 'image');
     saveMasksToStorage();
-    if (maskedNums.size > 0) rebuildPreview();
+    if (maskedNums.size > 0) onSettingChanged();
 }
 
 document.getElementById('maskImgFile').addEventListener('change', async function(e) {
@@ -2516,23 +2547,18 @@ async function confirmMaskImgEdit() {
     await saveCustomMaskToStorage();
     updateCustomMaskUI();
     closeMaskImgEditorModal();
-    rebuildPreview();
+    onSettingChanged();
 }
 
-function cancelMaskImgEdit() {
-    closeMaskImgEditorModal();
-}
-
-function closeMaskImgEditorModal() {
-    document.getElementById('maskImageEditor').classList.add('hide');
-}
+function cancelMaskImgEdit() { closeMaskImgEditorModal(); }
+function closeMaskImgEditorModal() { document.getElementById('maskImageEditor').classList.add('hide'); }
 
 async function removeCustomMaskImg() {
     if (!confirm('确定移除自定义遮罩图片？')) return;
     customMaskData = null;
     await saveCustomMaskToStorage();
     updateCustomMaskUI();
-    rebuildPreview();
+    onSettingChanged();
 }
 
 function updateCustomMaskUI() {
@@ -2607,7 +2633,7 @@ function updateMaskOpacity() {
     maskOpacity = document.getElementById('maskOpacitySlider').value / 100;
     document.getElementById('maskOpacityLabel').innerText = Math.round(maskOpacity * 100) + '%';
     saveMasksToStorage();
-    if (maskedNums.size > 0) rebuildPreview();
+    if (maskedNums.size > 0) onSettingChanged();
 }
 
 function applyMask() {
@@ -2623,14 +2649,14 @@ function applyMask() {
     document.getElementById('maskInfo').innerText = '已遮罩: ' + naturalSortStrings(Array.from(maskedNums)).join(', ');
     document.getElementById('maskStatus').classList.remove('hide');
     document.getElementById('maskInput').value = '';
-    rebuildPreview();
+    onSettingChanged();
 }
 
 function clearMask() {
     maskedNums.clear(); clearMasksFromStorage();
     document.getElementById('maskStatus').classList.add('hide');
     document.getElementById('maskInput').value = '';
-    rebuildPreview();
+    onSettingChanged();
 }
 
 /* ========== IndexedDB 存档与持久化 ========== */
@@ -2644,6 +2670,7 @@ function openDB() {
         };
         req.onsuccess = function(e) { resolve(e.target.result); };
         req.onerror = function(e) { reject(e.target.error); };
+        req.onblocked = function() { reject(new Error('IndexedDB 被占用')); };
     });
 }
 
@@ -2717,10 +2744,7 @@ function clearMasksFromStorage() {
     localStorage.removeItem('puzzleMaskOpacity');
 }
 
-function savePricesToStorage() {
-    localStorage.setItem('puzzlePrices', JSON.stringify(prices));
-}
-
+function savePricesToStorage() { localStorage.setItem('puzzlePrices', JSON.stringify(prices)); }
 function loadPricesFromStorage() {
     try {
         var s = localStorage.getItem('puzzlePrices');
@@ -2739,13 +2763,13 @@ layoutSel.onchange = function() {
         document.getElementById('autoCountToggle').checked = true;
         toggleAutoCount();
     }
-    rebuildPreview();
+    onSettingChanged();
 };
 
-document.getElementById('rows').oninput = function() { rebuildPreview(); };
-document.getElementById('cols').oninput = function() { rebuildPreview(); };
+document.getElementById('rows').oninput = onSettingChanged;
+document.getElementById('cols').oninput = onSettingChanged;
 document.getElementById('startNo').oninput = function() {
-    rebuildPreview();
+    onSettingChanged();
     if (document.getElementById('priceMode').value === 'individual' && images.length > 0) {
         buildIndividualPriceInputs();
     }
@@ -2771,9 +2795,7 @@ function showLoading(text) {
     document.getElementById('loading').classList.remove('hide');
 }
 
-function hideLoading() {
-    document.getElementById('loading').classList.add('hide');
-}
+function hideLoading() { document.getElementById('loading').classList.add('hide'); }
 
 function getPreviewPriceBadgeStyle() {
     var pos = document.getElementById('pricePos').value || 'top-right';
@@ -2815,14 +2837,16 @@ function buildThumbWatermarkHTML(originalIndex) {
 function rebuildPreview() {
     var preview = document.getElementById('preview');
     var dropZoneEmpty = document.getElementById('dropZoneEmpty');
+    var previewBtn = document.getElementById('previewFullPageBtn');
     preview.innerHTML = '';
 
     var wmOn = document.getElementById('watermarkToggle').checked;
     var hasFullWm = wmOn && watermarkList.some(function(w) { return w.enabled && w.scope === 'full'; });
-    document.getElementById('fullWmBanner').classList.toggle('hide', !hasFullWm);
+    document.getElementById('fullWmBanner').classList.toggle('hide', !(hasFullWm && images.length > 0));
 
     if (images.length === 0) {
         preview.classList.add('hide');
+        previewBtn.classList.add('hide');
         if (dropZoneEmpty) dropZoneEmpty.classList.remove('hide');
         document.getElementById('count').innerText = '0';
         document.getElementById('clearImagesBtn').classList.add('hide');
@@ -2832,6 +2856,7 @@ function rebuildPreview() {
 
     if (dropZoneEmpty) dropZoneEmpty.classList.add('hide');
     preview.classList.remove('hide');
+    previewBtn.classList.remove('hide');
 
     var items = buildItems(false);
     var badgeStyle = getPreviewPriceBadgeStyle();
@@ -2877,6 +2902,17 @@ function rebuildPreview() {
     updateInfo();
 }
 
+async function previewFirstPageFull() {
+    if (!images.length) return;
+    var items = buildItems(false);
+    var dims = getGridDims();
+    var batch = items.slice(0, dims.perPage);
+    showLoading('生成整图预览...');
+    var cvs = await drawSingleGrid(batch, dims.r, dims.c);
+    hideLoading();
+    previewSingle({ canvas: cvs, index: 1 });
+}
+
 function toggleAutoCount() {
     var isAuto = document.getElementById('autoCountToggle').checked;
     document.getElementById('autoCountHint').classList.toggle('hide', !isAuto);
@@ -2901,7 +2937,7 @@ function deleteImage(index) {
     });
     perImageWmOffsets = newOffsets;
     savePerWmOffsetsToStorage();
-    rebuildPreview();
+    onSettingChanged();
     if (document.getElementById('priceToggle').checked && document.getElementById('priceMode').value === 'individual') {
         buildIndividualPriceInputs();
     }
@@ -2914,7 +2950,7 @@ function moveImageTo(currentIndex) {
     if (isNaN(targetIndex) || targetIndex < 0 || targetIndex >= images.length || targetIndex === currentIndex) return;
     var moved = images.splice(currentIndex, 1)[0];
     images.splice(targetIndex, 0, moved);
-    rebuildPreview();
+    onSettingChanged();
     if (document.getElementById('priceToggle').checked && document.getElementById('priceMode').value === 'individual') {
         buildIndividualPriceInputs();
     }
@@ -2925,7 +2961,7 @@ function clearAllImages() {
     images = [];
     perImageWmOffsets = {};
     savePerWmOffsetsToStorage();
-    rebuildPreview();
+    onSettingChanged();
     if (document.getElementById('priceToggle').checked && document.getElementById('priceMode').value === 'individual') {
         buildIndividualPriceInputs();
     }
@@ -2970,7 +3006,7 @@ async function restoreArchive() {
         var pref = localStorage.getItem('puzzlePrefix');
         if (pref) document.getElementById('prefixStr').value = pref;
         loadPerWmOffsetsFromStorage();
-        rebuildPreview();
+        onSettingChanged();
         if (maskedNums.size > 0) {
             document.getElementById('maskToggle').checked = true;
             toggleMaskMode();
@@ -3025,7 +3061,7 @@ async function processFiles(files) {
         }
     }
     images = images.concat(newImages);
-    rebuildPreview();
+    onSettingChanged();
     if (document.getElementById('priceToggle').checked && document.getElementById('priceMode').value === 'individual') {
         buildIndividualPriceInputs();
     }
@@ -3040,8 +3076,8 @@ function loadImageAndCompress(file) {
             var img = new Image();
             img.onload = function() {
                 try {
-                    var maxDim = isIOS ? 1800 : 2400;
-                    var maxBytes = isIOS ? (2 * 1024 * 1024) : (4 * 1024 * 1024);
+                    var maxDim = isIOS ? 1800 : 3200;
+                    var maxBytes = isIOS ? (2 * 1024 * 1024) : (8 * 1024 * 1024);
                     var w = img.naturalWidth || img.width;
                     var h = img.naturalHeight || img.height;
                     if (w <= maxDim && h <= maxDim && file.size <= maxBytes) {
@@ -3059,7 +3095,7 @@ function loadImageAndCompress(file) {
                     ctx.imageSmoothingEnabled = true;
                     ctx.imageSmoothingQuality = 'high';
                     ctx.drawImage(img, 0, 0, w, h);
-                    var dataUrl = cvs.toDataURL('image/jpeg', 0.94);
+                    var dataUrl = cvs.toDataURL('image/jpeg', 0.95);
                     var newImg = new Image();
                     newImg.onload = function() { resolve(newImg); };
                     newImg.onerror = reject;
@@ -3350,10 +3386,7 @@ function downloadCanvas(canvas, index) {
 
 function drawRoundedRectPath(ctx, left, top, width, height, radius) {
     ctx.beginPath();
-    if (radius <= 0) {
-        ctx.rect(left, top, width, height);
-        return;
-    }
+    if (radius <= 0) { ctx.rect(left, top, width, height); return; }
     if (ctx.roundRect) {
         ctx.roundRect(left, top, width, height, radius);
     } else {
@@ -3400,20 +3433,20 @@ function drawSingleGrid(batch, r, c) {
             var cellW;
             if (countCells === 1 && batch[0]) {
                 var origW = batch[0].img.naturalWidth || batch[0].img.width || 1600;
-                cellW = isIOS ? Math.min(1800, Math.max(1000, origW)) : Math.min(2400, Math.max(1200, origW));
+                cellW = isIOS ? Math.min(1800, Math.max(1000, origW)) : Math.min(3200, Math.max(1200, origW));
             } else if (countCells <= 9) {
-                cellW = isIOS ? 900 : 1400;
+                cellW = isIOS ? 900 : 1600;
             } else if (countCells <= 25) {
-                cellW = isIOS ? 800 : 1000;
+                cellW = isIOS ? 800 : 1200;
             } else if (countCells <= 40) {
-                cellW = isIOS ? 700 : 850;
+                cellW = isIOS ? 700 : 900;
             } else {
                 cellW = 600;
             }
 
             var cellH = cellW / ratio;
             var totalW = c * cellW, totalH = r * cellH;
-            var maxPixels = isIOS ? 16000000 : 50000000;
+            var maxPixels = isIOS ? 16000000 : 64000000;
             if (totalW * totalH > maxPixels) {
                 var sc = Math.sqrt(maxPixels / (totalW * totalH));
                 totalW = Math.round(totalW * sc); totalH = Math.round(totalH * sc);
