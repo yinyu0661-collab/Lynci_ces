@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#eef2f7">
-    <title>玉灵溪拼图工具 v2.8</title>
+    <title>玉灵溪拼图工具 v2.9</title>
     <style>
         :root {
             --bg: #eef2f7;
@@ -208,6 +208,7 @@
 
         .switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
         .switch.mini { width: 38px; height: 22px; }
+        .switch.xs { width: 32px; height: 18px; }
         .switch input { opacity: 0; width: 0; height: 0; }
         .slider {
             position: absolute; cursor: pointer; inset: 0;
@@ -218,9 +219,11 @@
             background: #fff; transition: .25s; border-radius: 50%; box-shadow: 0 1px 3px rgba(0,0,0,0.2);
         }
         .switch.mini .slider:before { height: 16px; width: 16px; }
+        .switch.xs .slider:before { height: 12px; width: 12px; left: 3px; bottom: 3px; }
         input:checked + .slider { background: var(--green); }
         input:checked + .slider:before { transform: translateX(20px); }
         .switch.mini input:checked + .slider:before { transform: translateX(16px); }
+        .switch.xs input:checked + .slider:before { transform: translateX(14px); }
 
         .btn {
             display: inline-flex; justify-content: center; align-items: center; gap: 6px;
@@ -267,7 +270,7 @@
         .info-bar.danger { color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; }
         .info-bar.neutral { color: var(--ink-2); background: var(--sub-bg); border: 1px solid var(--border); }
 
-        /* 水印套组（文件夹）管理区 */
+        /* 水印套组（文件夹）管理区 + 套组大开关 */
         .wm-folder-bar {
             background: var(--sub-bg);
             border: 1px solid var(--border);
@@ -290,43 +293,21 @@
             align-items: center;
             gap: 5px;
         }
-        .wm-folder-actions {
-            display: flex;
-            gap: 4px;
-            align-items: center;
-        }
+        .wm-folder-actions { display: flex; gap: 4px; align-items: center; }
         .wm-folder-actions button {
-            height: 24px;
-            padding: 0 8px;
-            border: 1px solid var(--border);
-            background: #fff;
-            color: var(--ink-2);
-            border-radius: 7px;
-            font-size: 11px;
-            font-weight: 600;
-            cursor: pointer;
+            height: 24px; padding: 0 8px; border: 1px solid var(--border);
+            background: #fff; color: var(--ink-2); border-radius: 7px;
+            font-size: 11px; font-weight: 600; cursor: pointer;
         }
-        .wm-folder-actions button.add {
-            background: #fffbeb;
-            border-color: #fde68a;
-            color: #b45309;
-        }
-        .wm-folder-actions button.del {
-            color: var(--red);
-            border-color: #fecaca;
-            background: #fef2f2;
-        }
-        .wm-folder-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-        }
+        .wm-folder-actions button.add { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+        .wm-folder-actions button.del { color: var(--red); border-color: #fecaca; background: #fef2f2; }
+        .wm-folder-list { display: flex; flex-wrap: wrap; gap: 6px; }
         .wm-folder-chip {
             display: inline-flex;
             align-items: center;
-            gap: 5px;
-            padding: 5px 10px;
-            border-radius: 9px;
+            gap: 6px;
+            padding: 4px 8px 4px 10px;
+            border-radius: 10px;
             border: 1px solid var(--border);
             background: #fff;
             color: var(--ink-2);
@@ -336,11 +317,14 @@
             transition: all 0.14s;
             max-width: 100%;
         }
-        .wm-folder-chip.active {
-            background: linear-gradient(135deg, #f59e0b, #ea580c);
-            border-color: transparent;
-            color: #fff;
-            box-shadow: 0 3px 8px rgba(245, 158, 11, 0.25);
+        .wm-folder-chip.viewing {
+            border-color: #f59e0b;
+            background: #fffbeb;
+            color: #b45309;
+            box-shadow: 0 2px 6px rgba(245, 158, 11, 0.18);
+        }
+        .wm-folder-chip.folder-off {
+            opacity: 0.65;
         }
         .wm-folder-chip span.cnt {
             font-size: 10px;
@@ -348,8 +332,31 @@
             border-radius: 999px;
             background: rgba(15, 23, 42, 0.08);
         }
-        .wm-folder-chip.active span.cnt {
-            background: rgba(255, 255, 255, 0.25);
+        .wm-folder-chip.viewing span.cnt {
+            background: rgba(245, 158, 11, 0.18);
+            color: #b45309;
+        }
+        .wm-active-folder-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 10px;
+            padding: 7px 10px;
+            margin-top: 10px;
+            font-size: 12px;
+            color: #92400e;
+            font-weight: 600;
+        }
+        .wm-active-folder-bar.is-off {
+            background: var(--sub-bg);
+            border-color: var(--border);
+            color: var(--ink-3);
+        }
+        .wm-list.folder-off-dim {
+            opacity: 0.55;
         }
 
         .drop-zone-empty {
@@ -444,7 +451,7 @@
             display: flex; align-items: center; justify-content: center;
         }
 
-        .wm-list { margin-top: 10px; }
+        .wm-list { margin-top: 8px; }
         .wm-item {
             display: flex; align-items: center; gap: 10px; padding: 9px;
             background: var(--sub-bg); border-radius: 12px; margin-bottom: 8px;
@@ -477,7 +484,7 @@
         }
         .mini-icon-btn.edit { background: #dbeafe; color: var(--primary-deep); }
         .mini-icon-btn.del { background: #fee2e2; color: var(--red); }
-        .wm-item-disabled { opacity: 0.5; }
+        .wm-item-disabled { opacity: 0.48; }
 
         .batch-price-box { background: var(--sub-bg); border-radius: 12px; padding: 12px; border: 1px solid var(--border); }
         .price-list {
@@ -607,7 +614,6 @@
         }
         .scope-seg button.active { background: #fff; color: var(--primary-deep); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08); }
 
-        /* 大图预览 + 上一张/下一张切换按钮 */
         .zoom-overlay {
             position: fixed; inset: 0; background: rgba(15, 23, 42, 0.94); z-index: 5000;
             display: flex; flex-direction: column; justify-content: space-between; align-items: center;
@@ -629,24 +635,12 @@
             -webkit-user-drag: none;
         }
         .zoom-nav-btn {
-            position: fixed;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 46px;
-            height: 46px;
-            border-radius: 50%;
-            background: rgba(15, 23, 42, 0.62);
-            backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 255, 255, 0.32);
-            color: #fff;
-            cursor: pointer;
-            z-index: 5005;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 20px;
-            font-weight: 700;
-            transition: background 0.15s, transform 0.12s;
+            position: fixed; top: 50%; transform: translateY(-50%);
+            width: 46px; height: 46px; border-radius: 50%;
+            background: rgba(15, 23, 42, 0.62); backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.32); color: #fff;
+            cursor: pointer; z-index: 5005; display: flex; align-items: center; justify-content: center;
+            font-size: 20px; font-weight: 700; transition: background 0.15s, transform 0.12s;
             box-shadow: 0 4px 16px rgba(0,0,0,0.35);
         }
         .zoom-nav-btn:hover { background: rgba(59, 130, 246, 0.85); }
@@ -961,7 +955,7 @@
             <div class="header-logo">
                 <svg class="ico ico-lg" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
             </div>
-            <h1>玉灵溪拼图工具 <span class="ver-badge">v2.8</span></h1>
+            <h1>玉灵溪拼图工具 <span class="ver-badge">v2.9</span></h1>
         </div>
         <div class="header-stats" id="topStats">0张 · 4×4</div>
     </div>
@@ -1066,7 +1060,7 @@
                 </div>
             </div>
 
-            <!-- 3. 水印模块（含文件夹套组管理） -->
+            <!-- 3. 水印模块（套组文件夹 + 套组独立大开关） -->
             <div class="box" id="card-watermark">
                 <div class="box-head">
                     <div class="box-head-left" onclick="toggleFold('watermark')">
@@ -1074,7 +1068,7 @@
                             <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
                         </span>
                         <span class="box-title-txt">水印</span>
-                        <span class="box-sub-txt" id="wmCountSub">套组文件夹 · 自动保存</span>
+                        <span class="box-sub-txt" id="wmCountSub">套组总控 · 自动保存</span>
                     </div>
                     <div style="display:flex;align-items:center;gap:8px;">
                         <button class="fold-btn" id="fold-btn-watermark" onclick="toggleFold('watermark')">展开</button>
@@ -1083,12 +1077,11 @@
                 </div>
 
                 <div id="watermarkPanel" class="panel-inner hide">
-                    <!-- 套组文件夹栏 -->
                     <div class="wm-folder-bar">
                         <div class="wm-folder-top">
                             <span class="wm-folder-top-title">
                                 <svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-                                水印套组（点哪个用哪个）
+                                水印套组（点名称打开 · 拨开关总控）
                             </span>
                             <div class="wm-folder-actions">
                                 <button type="button" class="add" onclick="createWmFolder()">+ 新建套组</button>
@@ -1107,6 +1100,15 @@
                         </span>
                     </label>
                     <div class="wm-drop-hint">提示：把图片直接拖进这个橙色水印框里即可添加到当前打开的套组</div>
+
+                    <div class="wm-active-folder-bar" id="wmActiveFolderBar">
+                        <span id="wmActiveFolderLabel">当前查看：默认套组</span>
+                        <span style="display:inline-flex;align-items:center;gap:6px;">
+                            <span>套组总开关</span>
+                            <label class="switch mini"><input type="checkbox" id="activeFolderSwitch" onchange="toggleViewingFolderEnabled()"><span class="slider"></span></label>
+                        </span>
+                    </div>
+
                     <div class="wm-list" id="wmList"></div>
                 </div>
             </div>
@@ -1306,7 +1308,7 @@
                         </span>
                         <span class="box-title-txt">图片工作台与实时预览</span>
                     </div>
-                    <button type="button" class="btn mini-pill soft-blue hide" id="previewFullPageBtn" onclick="previewFirstPageFull()">
+                    <button type="button" class="btn mini-pill soft-blue hide" id="previewFullPageBtn" onclick="previewFullPages()">
                         <svg class="ico ico-xs" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
                         预览整图效果
                     </button>
@@ -1321,7 +1323,7 @@
                 </label>
 
                 <div id="fullWmBanner" class="info-bar orange hide" style="margin-top:10px;margin-bottom:0;">
-                    已开启「整张拼图(全屏)」水印，可点右上角「预览整图效果」直接看真实整图效果
+                    已开启「整张拼图(全屏)」水印，可点右上角「预览整图效果」逐页查看真实效果
                 </div>
                 <div id="preview" class="hide"></div>
             </div>
@@ -1374,10 +1376,10 @@ var maskedNums = new Set();
 var prices = {};
 var priceShape = 'round';
 
-/* 水印套组文件夹数据结构 */
-var wmFolders = []; // [{ id, name, watermarks: [...] }]
+/* 水印套组文件夹结构：每个套组有独立大开关 enabled */
+var wmFolders = []; // [{ id, name, enabled, watermarks: [...] }]
 var activeWmFolderId = null;
-var watermarkList = []; // 指向当前激活套组的 watermarks 数组
+var watermarkList = []; // 指向当前查看套组的 watermarks
 
 var editingWatermarkId = null;
 var editingIsNewUpload = false;
@@ -1401,7 +1403,7 @@ var msgBox = document.getElementById('msg');
 
 function getActiveWmFolder() {
     if (!wmFolders.length) {
-        wmFolders.push({ id: 'folder_default', name: '默认套组', watermarks: [] });
+        wmFolders.push({ id: 'folder_default', name: '默认套组', enabled: true, watermarks: [] });
         activeWmFolderId = 'folder_default';
     }
     var found = wmFolders.find(function(f) { return f.id === activeWmFolderId; });
@@ -1409,8 +1411,30 @@ function getActiveWmFolder() {
         found = wmFolders[0];
         activeWmFolderId = found.id;
     }
+    if (typeof found.enabled !== 'boolean') found.enabled = true;
     watermarkList = found.watermarks;
     return found;
+}
+
+/* 汇总所有已开启套组中已开启的水印 */
+function getAllActiveWatermarks() {
+    if (!document.getElementById('watermarkToggle').checked) return [];
+    var result = [];
+    wmFolders.forEach(function(folder) {
+        if (folder.enabled === false) return;
+        (folder.watermarks || []).forEach(function(wm) {
+            if (wm && wm.enabled && wm.img) result.push(wm);
+        });
+    });
+    return result;
+}
+
+function findWatermarkByIdGlobal(wmId) {
+    for (var fi = 0; fi < wmFolders.length; fi++) {
+        var found = (wmFolders[fi].watermarks || []).find(function(w) { return w.id === wmId; });
+        if (found) return found;
+    }
+    return null;
 }
 
 function showToast(text) {
@@ -1667,25 +1691,61 @@ function filterImageFiles(fileList) {
     });
 })();
 
-/* ========== 水印套组（文件夹）操作 ========== */
+/* ========== 水印套组（文件夹 + 大开关） ========== */
 function renderWmFolders() {
     var container = document.getElementById('wmFolderList');
     container.innerHTML = '';
     var activeFolder = getActiveWmFolder();
 
     wmFolders.forEach(function(folder) {
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'wm-folder-chip' + (folder.id === activeFolder.id ? ' active' : '');
-        btn.onclick = function() { selectWmFolder(folder.id); };
-        btn.innerHTML = '<svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>' +
-            '<span class="f-name"></span><span class="cnt">' + folder.watermarks.length + '</span>';
-        btn.querySelector('.f-name').textContent = folder.name;
-        container.appendChild(btn);
+        var chip = document.createElement('div');
+        var isViewing = folder.id === activeFolder.id;
+        var isOn = folder.enabled !== false;
+        chip.className = 'wm-folder-chip' + (isViewing ? ' viewing' : '') + (isOn ? '' : ' folder-off');
+        chip.onclick = function() { selectWmFolder(folder.id); };
+
+        var iconHtml = '<svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>';
+        var nameSpan = document.createElement('span');
+        nameSpan.className = 'f-name';
+        nameSpan.textContent = folder.name;
+
+        var cntSpan = document.createElement('span');
+        cntSpan.className = 'cnt';
+        cntSpan.textContent = folder.watermarks.length;
+
+        var switchLabel = document.createElement('label');
+        switchLabel.className = 'switch xs';
+        switchLabel.title = isOn ? '关闭此套组水印' : '开启此套组水印';
+        switchLabel.onclick = function(e) { e.stopPropagation(); };
+        var chk = document.createElement('input');
+        chk.type = 'checkbox';
+        chk.checked = isOn;
+        chk.onchange = function(e) {
+            e.stopPropagation();
+            toggleWmFolderEnabled(folder.id, chk.checked);
+        };
+        var slider = document.createElement('span');
+        slider.className = 'slider';
+        switchLabel.appendChild(chk);
+        switchLabel.appendChild(slider);
+
+        chip.innerHTML = iconHtml;
+        chip.appendChild(nameSpan);
+        chip.appendChild(cntSpan);
+        chip.appendChild(switchLabel);
+        container.appendChild(chip);
     });
 
     var uploadText = document.getElementById('wmUploadBtnText');
     if (uploadText) uploadText.textContent = '添加到「' + activeFolder.name + '」（可拖入图片）';
+
+    var activeBar = document.getElementById('wmActiveFolderBar');
+    var activeLbl = document.getElementById('wmActiveFolderLabel');
+    var activeSwitch = document.getElementById('activeFolderSwitch');
+    var activeOn = activeFolder.enabled !== false;
+    activeBar.classList.toggle('is-off', !activeOn);
+    activeLbl.textContent = '当前打开：' + activeFolder.name + (activeOn ? '（已启用）' : '（已总控关闭）');
+    activeSwitch.checked = activeOn;
 }
 
 async function selectWmFolder(folderId) {
@@ -1695,8 +1755,27 @@ async function selectWmFolder(folderId) {
     await saveWatermarkListToStorage();
     renderWmFolders();
     renderWmList();
-    onSettingChanged();
     showToast('已打开套组：' + active.name);
+}
+
+async function toggleWmFolderEnabled(folderId, nextState) {
+    var folder = wmFolders.find(function(f) { return f.id === folderId; });
+    if (!folder) return;
+    folder.enabled = typeof nextState === 'boolean' ? nextState : !(folder.enabled !== false);
+    if (folder.enabled && !document.getElementById('watermarkToggle').checked) {
+        document.getElementById('watermarkToggle').checked = true;
+    }
+    await saveWatermarkListToStorage();
+    renderWmFolders();
+    renderWmList();
+    onSettingChanged();
+    showToast((folder.enabled ? '已开启套组「' : '已关闭套组「') + folder.name + '」');
+}
+
+function toggleViewingFolderEnabled() {
+    var active = getActiveWmFolder();
+    var checked = document.getElementById('activeFolderSwitch').checked;
+    toggleWmFolderEnabled(active.id, checked);
 }
 
 async function createWmFolder() {
@@ -1705,6 +1784,7 @@ async function createWmFolder() {
     var newFolder = {
         id: 'folder_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
         name: name.trim(),
+        enabled: true,
         watermarks: []
     };
     wmFolders.push(newFolder);
@@ -1724,6 +1804,7 @@ async function renameActiveWmFolder() {
     active.name = newName.trim();
     await saveWatermarkListToStorage();
     renderWmFolders();
+    renderWmList();
     showToast('已重命名为：' + active.name);
 }
 
@@ -2238,12 +2319,17 @@ function renderWmList() {
     var activeFolder = getActiveWmFolder();
     watermarkList = activeFolder.watermarks;
 
+    var enabledFoldersCount = wmFolders.filter(function(f) { return f.enabled !== false; }).length;
+    var totalActiveWms = getAllActiveWatermarks().length;
     var subEl = document.getElementById('wmCountSub');
     if (subEl) {
-        subEl.innerText = activeFolder.name + ' (' + watermarkList.length + '个) · 自动保存';
+        subEl.innerText = '已开 ' + enabledFoldersCount + ' 套组 / ' + totalActiveWms + ' 个水印生效';
     }
+
+    container.classList.toggle('folder-off-dim', activeFolder.enabled === false);
+
     if (watermarkList.length === 0) {
-        container.innerHTML = '<div class="info-bar neutral" style="margin-bottom:0;">当前套组「' + activeFolder.name + '」暂无水印，点击或拖入图片添加</div>';
+        container.innerHTML = '<div class="info-bar neutral" style="margin-bottom:0;">套组「' + activeFolder.name + '」暂无水印，点击或拖入图片添加</div>';
         return;
     }
 
@@ -2311,6 +2397,7 @@ async function saveWatermarkListToStorage() {
             return {
                 id: f.id,
                 name: f.name,
+                enabled: f.enabled !== false,
                 watermarks: f.watermarks.map(serializeWm)
             };
         })
@@ -2353,12 +2440,12 @@ async function loadWatermarkListFromStorage() {
                 wmFolders.push({
                     id: String(f.id || ('folder_' + fi)),
                     name: f.name || ('套组 ' + (fi + 1)),
+                    enabled: f.enabled !== false,
                     watermarks: loadedWms
                 });
             }
             activeWmFolderId = foldersRecord.activeFolderId || wmFolders[0].id;
         } else {
-            /* 兼容旧版：自动把旧版 __wm_list__ / localStorage 水印迁入「默认套组」 */
             var legacyRecord = await new Promise(function(resolve) {
                 var req = store.get('__wm_list__');
                 req.onsuccess = function() { resolve(req.result); };
@@ -2377,18 +2464,20 @@ async function loadWatermarkListFromStorage() {
                     }
                 }
             }
-            wmFolders = [{ id: 'folder_default', name: '默认套组', watermarks: migratedWms }];
+            wmFolders = [{ id: 'folder_default', name: '默认套组', enabled: true, watermarks: migratedWms }];
             activeWmFolderId = 'folder_default';
             if (migratedWms.length > 0) await saveWatermarkListToStorage();
         }
 
         getActiveWmFolder();
+        var anyWmExists = wmFolders.some(function(f) { return f.watermarks.length > 0; });
+        if (anyWmExists) {
+            document.getElementById('watermarkToggle').checked = true;
+            document.getElementById('watermarkPanel').classList.remove('hide');
+            document.getElementById('fold-btn-watermark').textContent = '收起';
+        }
         renderWmFolders();
         renderWmList();
-        if (watermarkList.length > 0) {
-            document.getElementById('watermarkToggle').checked = true;
-            toggleWatermarkMode();
-        }
     } catch (e) {
         console.error('水印套组加载失败', e);
         getActiveWmFolder();
@@ -2397,10 +2486,10 @@ async function loadWatermarkListFromStorage() {
     }
 }
 
-/* ========== 单张图独立水印编辑器 ========== */
+/* ========== 单张图独立水印编辑器（跨所有已开启套组） ========== */
 function openPerWmEditor(imageIndex) {
-    var enabledWms = watermarkList.filter(function(w) { return w.enabled && w.scope !== 'full'; });
-    if (enabledWms.length === 0) { alert('当前没有可单图调整的「每格小图」水印'); return; }
+    var enabledWms = getAllActiveWatermarks().filter(function(w) { return w.scope !== 'full'; });
+    if (enabledWms.length === 0) { alert('当前没有已开启的「每格小图」水印'); return; }
     perWmEditingIndex = imageIndex;
     perWmTempOffsets = {};
     if (perImageWmOffsets[imageIndex]) {
@@ -2434,7 +2523,8 @@ function openPerWmEditor(imageIndex) {
 
 function ensurePerWmDraft() {
     if (!perWmTempOffsets[perWmEditingWmId]) {
-        var globalWm = watermarkList.find(function(w) { return w.id === perWmEditingWmId; });
+        var globalWm = findWatermarkByIdGlobal(perWmEditingWmId);
+        if (!globalWm) return;
         var pos = getPerWmPosition(perWmEditingIndex, globalWm);
         perWmTempOffsets[perWmEditingWmId] = {
             x: pos.x, y: pos.y, size: pos.size, opacity: pos.opacity,
@@ -2444,7 +2534,7 @@ function ensurePerWmDraft() {
 }
 
 function syncPerWmControls() {
-    var globalWm = watermarkList.find(function(w) { return w.id === perWmEditingWmId; });
+    var globalWm = findWatermarkByIdGlobal(perWmEditingWmId);
     if (!globalWm) return;
     var pos = getPerWmPosition(perWmEditingIndex, globalWm);
     var pct = Math.round(pos.size * 100);
@@ -2510,7 +2600,7 @@ function perWmCenter() {
 }
 
 function perWmFill() {
-    var globalWm = watermarkList.find(function(w) { return w.id === perWmEditingWmId; });
+    var globalWm = findWatermarkByIdGlobal(perWmEditingWmId);
     if (!globalWm) return;
     ensurePerWmDraft();
     var ratio = parseFloat(document.getElementById('ratio').value) || 1;
@@ -2530,7 +2620,7 @@ function perWmFill() {
 function renderPerWmTabs() {
     var container = document.getElementById('perWmTabs');
     container.innerHTML = '';
-    var enabledWms = watermarkList.filter(function(w) { return w.enabled && w.scope !== 'full'; });
+    var enabledWms = getAllActiveWatermarks().filter(function(w) { return w.scope !== 'full'; });
     enabledWms.forEach(function(wm, idx) {
         var btn = document.createElement('button');
         btn.innerText = wm.name || ('水印' + (idx + 1));
@@ -2565,7 +2655,7 @@ function renderPerWmPreview() {
     }
     var oldWms = box.querySelectorAll('.per-wm-layer');
     oldWms.forEach(function(el) { el.remove(); });
-    var enabledWms = watermarkList.filter(function(w) { return w.enabled && w.scope !== 'full'; });
+    var enabledWms = getAllActiveWatermarks().filter(function(w) { return w.scope !== 'full'; });
     enabledWms.forEach(function(globalWm) {
         var pos = getPerWmPosition(perWmEditingIndex, globalWm);
         var iw = globalWm.img.naturalWidth || globalWm.img.width || 100;
@@ -3216,9 +3306,16 @@ function rebuildPreview() {
     var previewBtn = document.getElementById('previewFullPageBtn');
     preview.innerHTML = '';
 
-    var wmOn = document.getElementById('watermarkToggle').checked;
-    var hasFullWm = wmOn && watermarkList.some(function(w) { return w.enabled && w.scope === 'full'; });
+    var activeWms = getAllActiveWatermarks();
+    var hasFullWm = activeWms.some(function(w) { return w.scope === 'full'; });
+    var hasCellWm = activeWms.some(function(w) { return w.scope !== 'full'; });
     document.getElementById('fullWmBanner').classList.toggle('hide', !(hasFullWm && images.length > 0));
+
+    var subEl = document.getElementById('wmCountSub');
+    if (subEl) {
+        var enabledFoldersCount = wmFolders.filter(function(f) { return f.enabled !== false; }).length;
+        subEl.innerText = '已开 ' + enabledFoldersCount + ' 套组 / ' + activeWms.length + ' 个水印生效';
+    }
 
     if (images.length === 0) {
         preview.classList.add('hide');
@@ -3239,7 +3336,6 @@ function rebuildPreview() {
     var delSvg = '<svg class="ico ico-xs" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
     var wmSvg = '<svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg>';
     var redCrossSvg = '<svg style="width:26px;height:26px;stroke:#ef4444;stroke-width:3;stroke-linecap:round;fill:none;" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
-    var hasCellWm = wmOn && watermarkList.some(function(w) { return w.enabled && w.scope !== 'full'; });
 
     items.forEach(function(item) {
         var div = document.createElement('div');
@@ -3277,15 +3373,32 @@ function rebuildPreview() {
     updateInfo();
 }
 
-async function previewFirstPageFull() {
+/* 工作台「预览整图效果」支持全部页按需懒加载 + 左右 < > 翻页 */
+function previewFullPages() {
     if (!images.length) return;
     var items = buildItems(false);
+    if (!items.length) return;
     var dims = getGridDims();
-    var batch = items.slice(0, dims.perPage);
-    showLoading('生成整图预览...');
-    var cvs = await drawSingleGrid(batch, dims.r, dims.c);
-    hideLoading();
-    previewSingle({ canvas: cvs, index: 1 }, [{ canvas: cvs, index: 1 }], 0);
+    var perPage = dims.perPage;
+    var totalPages = Math.ceil(items.length / perPage);
+    if (!document.getElementById('autoCountToggle').checked && document.getElementById('layout').value !== '1') {
+        totalPages = Math.min(totalPages, Math.max(1, parseInt(outCountInput.value, 10) || 1));
+    }
+    var lazyPages = [];
+    for (var i = 0; i < totalPages; i++) {
+        var batch = items.slice(i * perPage, Math.min((i + 1) * perPage, items.length));
+        if (batch.length === 0) break;
+        lazyPages.push({
+            index: i + 1,
+            batch: batch,
+            r: dims.r,
+            c: dims.c,
+            canvas: null
+        });
+    }
+    if (lazyPages.length > 0) {
+        previewSingle(lazyPages[0], lazyPages, 0);
+    }
 }
 
 function toggleAutoCount() {
@@ -3571,13 +3684,14 @@ function renderBatchView(container) {
     container.appendChild(wrapper);
 }
 
-/* ========== 大图预览 + 上一张/下一张切换 ========== */
+/* ========== 大图预览 + 上一张/下一张懒加载翻页 ========== */
 var pzScale = 1, pzX = 0, pzY = 0;
 var pzStartDist = 0, pzStartScale = 1;
 var pzIsPanning = false, pzStartX = 0, pzStartY = 0;
 var pzLastTap = 0;
 var previewList = [];
 var previewCurrentIdx = 0;
+var previewRenderToken = 0;
 
 function applyPreviewTransform() {
     var img = document.getElementById('imgPreviewTarget');
@@ -3596,17 +3710,28 @@ function stepZoomPreview(delta) {
     applyPreviewTransform();
 }
 
-function renderActivePreviewItem() {
+async function renderActivePreviewItem() {
     var item = previewList[previewCurrentIdx];
     if (!item) return;
-    var dataUrl = item.canvas.toDataURL('image/jpeg', 0.96);
-    document.getElementById('imgPreviewTarget').src = dataUrl;
-    resetPreviewZoom();
+    var token = ++previewRenderToken;
 
     var hasMulti = previewList.length > 1;
     document.getElementById('zoomPrevBtn').classList.toggle('hide', !hasMulti);
     document.getElementById('zoomNextBtn').classList.toggle('hide', !hasMulti);
     var header = document.getElementById('zoomHeaderText');
+
+    if (!item.canvas && item.batch) {
+        header.textContent = '正在渲染第 ' + (previewCurrentIdx + 1) + ' / ' + previewList.length + ' 张...';
+        var cvs = await drawSingleGrid(item.batch, item.r, item.c);
+        if (token !== previewRenderToken) return;
+        item.canvas = cvs;
+    }
+
+    var dataUrl = item.canvas.toDataURL('image/jpeg', 0.96);
+    if (token !== previewRenderToken) return;
+    document.getElementById('imgPreviewTarget').src = dataUrl;
+    resetPreviewZoom();
+
     if (hasMulti) {
         header.textContent = '第 ' + (previewCurrentIdx + 1) + ' / ' + previewList.length + ' 张 · 左右箭头切换 / 滚轮双指放大 / 右键长按保存';
     } else {
@@ -3637,6 +3762,7 @@ function stepPreviewImage(delta) {
 }
 
 function closeSinglePreview() {
+    previewRenderToken++;
     document.getElementById('imgPreviewOverlay').classList.add('hide');
     document.getElementById('imgPreviewTarget').src = '';
     resetPreviewZoom();
@@ -3842,7 +3968,8 @@ function drawSingleGrid(batch, r, c) {
             var userFontSize = parseInt(document.getElementById('fontSize').value, 10) || 120;
             var userFontColor = document.getElementById('fontColor').value;
             var userStrokeColor = document.getElementById('strokeColor').value;
-            var watermarkEnabled = document.getElementById('watermarkToggle').checked && watermarkList.length > 0;
+            var activeWms = getAllActiveWatermarks();
+            var watermarkEnabled = activeWms.length > 0;
             var pricePos = document.getElementById('pricePos').value || 'top-right';
             var userPriceSize = parseInt(document.getElementById('priceSize').value, 10) || 80;
             var priceBgColor = document.getElementById('priceBgColor').value || '#ef4444';
@@ -3933,8 +4060,8 @@ function drawSingleGrid(batch, r, c) {
                 }
 
                 if (watermarkEnabled && !isMasked) {
-                    watermarkList.forEach(function(wmCfg) {
-                        if (!wmCfg || !wmCfg.enabled || !wmCfg.img || wmCfg.scope === 'full') return;
+                    activeWms.forEach(function(wmCfg) {
+                        if (wmCfg.scope === 'full') return;
                         var wmPos = getDrawWmPosition(item.originalIndex, wmCfg);
                         var wmImg = wmCfg.img;
                         var iw = wmImg.naturalWidth || wmImg.width || 100;
@@ -3956,8 +4083,8 @@ function drawSingleGrid(batch, r, c) {
             });
 
             if (watermarkEnabled) {
-                watermarkList.forEach(function(wmCfg) {
-                    if (!wmCfg || !wmCfg.enabled || !wmCfg.img || wmCfg.scope !== 'full') return;
+                activeWms.forEach(function(wmCfg) {
+                    if (wmCfg.scope !== 'full') return;
                     var wmImg = wmCfg.img;
                     var iw = wmImg.naturalWidth || wmImg.width || 100;
                     var ih = wmImg.naturalHeight || wmImg.height || 100;
