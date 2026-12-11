@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#eef2f7">
-    <title>玉灵溪拼图工具 v2.7</title>
+    <title>玉灵溪拼图工具 v2.7.2</title>
     <style>
         :root {
             --bg: #eef2f7;
@@ -121,6 +121,17 @@
             margin-bottom: 12px;
             border: 1px solid rgba(226, 232, 240, 0.9);
             box-shadow: var(--shadow);
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .box.wm-drag-active {
+            border-color: #f59e0b !important;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28) !important;
+            background: #fffbeb;
+        }
+        .box.mask-drag-active {
+            border-color: #8b5cf6 !important;
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.28) !important;
+            background: #f5f3ff;
         }
         .box-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
         .box-head-left { display: flex; align-items: center; gap: 8px; cursor: pointer; flex: 1; min-width: 0; }
@@ -287,20 +298,21 @@
         .drop-zone-sub { font-size: 12px; color: var(--ink-3); }
         @media (max-width: 959px) { .drop-zone-empty { display: none; } }
 
-        .global-drop-overlay {
-            position: fixed; inset: 0; z-index: 6500;
-            background: rgba(37, 99, 235, 0.18); backdrop-filter: blur(4px);
-            display: flex; align-items: center; justify-content: center;
-            padding: 24px; pointer-events: none;
+        .drag-hint-pill {
+            position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 6500;
+            background: rgba(37, 99, 235, 0.96); color: #fff; padding: 10px 22px;
+            border-radius: 999px; font-size: 14px; font-weight: 700;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.28); pointer-events: none;
+            display: flex; align-items: center; gap: 8px; white-space: nowrap;
         }
-        .global-drop-box {
-            background: rgba(255, 255, 255, 0.96);
-            border: 3px dashed var(--primary); border-radius: 24px;
-            padding: 40px 56px; text-align: center;
-            box-shadow: 0 20px 60px rgba(37, 99, 235, 0.25);
+        .drag-hint-pill.wm-mode { background: rgba(217, 119, 6, 0.96); }
+        .drag-hint-pill.mask-mode { background: rgba(124, 58, 237, 0.96); }
+
+        .wm-drop-hint {
+            margin-top: 8px; border: 1.5px dashed #fcd34d; background: #fffbeb;
+            color: #b45309; border-radius: 10px; padding: 7px 10px;
+            font-size: 12px; text-align: center; font-weight: 600;
         }
-        .global-drop-box h2 { margin: 12px 0 6px; font-size: 20px; color: var(--primary-deep); }
-        .global-drop-box p { margin: 0; font-size: 13px; color: var(--ink-2); }
 
         #preview {
             display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
@@ -309,7 +321,7 @@
             padding: 8px; border-radius: 12px;
         }
         @media (min-width: 768px) {
-            #preview { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); max-height: 54vh; }
+            #preview { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); max-height: 50vh; }
         }
         .thumb {
             background: #e2e8f0; border-radius: 10px; overflow: hidden;
@@ -317,7 +329,6 @@
             box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
         }
         .thumb img.thumb-pic { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .thumb .wm-thumb-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
         .thumb .num-badge {
             position: absolute; top: 4px; left: 4px;
             background: rgba(15, 23, 42, 0.74); color: #fff; font-size: 10px;
@@ -415,15 +426,14 @@
 
         .result-item { border-top: 1px dashed var(--border); margin-top: 16px; padding-top: 14px; }
         .result-title { font-weight: 700; color: var(--ink); margin-bottom: 10px; text-align: center; font-size: 14px; }
-        canvas { max-width: 100%; max-height: 70vh; width: auto; height: auto; border: 1px solid var(--border); border-radius: 10px; display: block; margin: 10px auto; background: #fff; }
+        canvas { max-width: 100%; max-height: 56vh; width: auto; height: auto; border: 1px solid var(--border); border-radius: 10px; display: block; margin: 10px auto; background: #fff; }
         .batch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
-        @media (min-width: 768px) { .batch-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; } }
+        @media (min-width: 768px) { .batch-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; } }
         .batch-thumb { aspect-ratio: 1; background: var(--sub-bg); border-radius: 10px; overflow: hidden; position: relative; border: 1px solid var(--border); cursor: pointer; }
         .batch-thumb img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
         .batch-thumb .batch-num { position: absolute; bottom: 5px; right: 5px; background: rgba(15,23,42,0.75); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 5px; font-weight: 700; }
         .download-progress { text-align: center; color: var(--ink-2); font-size: 13px; margin: 10px 0; font-weight: 500; }
 
-        /* 编辑器弹窗 */
         .watermark-editor-overlay, .per-wm-overlay {
             position: fixed; inset: 0; background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(4px);
             z-index: 3500; display: flex; justify-content: center; align-items: center;
@@ -433,6 +443,10 @@
             background: #fff; border-radius: 20px; padding: 18px;
             max-width: 420px; width: 100%; max-height: 92vh; overflow-y: auto;
             box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+            transition: box-shadow 0.15s;
+        }
+        .watermark-editor.wm-drag-active {
+            box-shadow: 0 0 0 4px #f59e0b, 0 24px 60px rgba(0,0,0,0.35);
         }
         @media (min-width: 680px) { .watermark-editor, .per-wm-editor { max-width: min(740px, 92vw); padding: 22px; } }
         .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
@@ -574,14 +588,9 @@
 
 <div id="toast" class="toast hide"></div>
 
-<div id="globalDropOverlay" class="global-drop-overlay hide">
-    <div class="global-drop-box">
-        <div class="drop-zone-ico" style="margin:0 auto;width:58px;height:58px;border-radius:18px;">
-            <svg style="width:28px;height:28px;stroke:currentColor;stroke-width:2;fill:none;" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        </div>
-        <h2>松开鼠标即可导入图片</h2>
-        <p>支持一次拖入多张图片（拖到左侧“水印”上传按钮上可直接添加水印）</p>
-    </div>
+<div id="dragHintPill" class="drag-hint-pill hide">
+    <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    <span id="dragHintText">松开鼠标导入拼图图片（拖到左侧“水印”框内可添加水印）</span>
 </div>
 
 <div id="loading" class="loading-mask hide">
@@ -591,7 +600,7 @@
 
 <!-- 全局水印编辑器 -->
 <div id="watermarkEditor" class="watermark-editor-overlay hide">
-    <div class="watermark-editor">
+    <div class="watermark-editor" id="watermarkEditorBox">
         <div class="modal-head">
             <h3>
                 <svg class="ico" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg>
@@ -825,7 +834,7 @@
             <div class="header-logo">
                 <svg class="ico ico-lg" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
             </div>
-            <h1>玉灵溪拼图工具 <span class="ver-badge">v2.7</span></h1>
+            <h1>玉灵溪拼图工具 <span class="ver-badge">v2.7.2</span></h1>
         </div>
         <div class="header-stats" id="topStats">0张 · 4×4</div>
     </div>
@@ -948,12 +957,13 @@
 
                 <div id="watermarkPanel" class="panel-inner hide">
                     <label class="file-label-btn" id="wmUploadLabel">
-                        <input type="file" id="watermarkFile" class="sr-file-input" accept="image/png,image/webp,image/svg+xml,image/jpeg">
+                        <input type="file" id="watermarkFile" class="sr-file-input" multiple accept="image/png,image/webp,image/svg+xml,image/jpeg">
                         <span class="btn small orange">
                             <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                            添加 / 拖入水印图片（自动保存）
+                            点击或拖入水印图片到这里（自动保存）
                         </span>
                     </label>
+                    <div class="wm-drop-hint">提示：把图片直接拖进这个橙色水印框里即可添加水印</div>
                     <div class="wm-list" id="wmList"></div>
                 </div>
             </div>
@@ -1070,7 +1080,7 @@
                             <input type="file" id="maskImgFile" class="sr-file-input" accept="image/png,image/webp,image/svg+xml,image/jpeg">
                             <span class="btn small indigo">
                                 <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                                上传自定义遮罩图片
+                                上传或拖入自定义遮罩图片
                             </span>
                         </label>
                         <div id="maskImgStatusInfo" class="wm-item hide" style="margin-top:8px;">
@@ -1164,8 +1174,8 @@
                     <div class="drop-zone-ico">
                         <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                     </div>
-                    <div class="drop-zone-title">将图片拖拽到此处，或点击选择图片</div>
-                    <div class="drop-zone-sub">支持多选 / 任意位置拖放添加图片</div>
+                    <div class="drop-zone-title">将拼图图片拖拽到此处，或点击选择图片</div>
+                    <div class="drop-zone-sub">提示：拖到左侧「水印」框内可直接添加水印图片</div>
                 </label>
 
                 <div id="fullWmBanner" class="info-bar orange hide" style="margin-top:10px;margin-bottom:0;">
@@ -1382,7 +1392,7 @@ function buildItems(onlyUnsold) {
     return items;
 }
 
-/* ========== 全局拖拽添加图片 / 水印（防卡死版） ========== */
+/* ========== 全局拖拽：支持拼图 / 整个水印卡片 / 水印编辑器 / 遮罩卡片 ========== */
 function filterImageFiles(fileList) {
     return Array.from(fileList || []).filter(function(f) {
         if (f.type && f.type.indexOf('image/') === 0) return true;
@@ -1391,8 +1401,12 @@ function filterImageFiles(fileList) {
 }
 
 (function initDragAndDrop() {
-    var overlay = document.getElementById('globalDropOverlay');
+    var hintPill = document.getElementById('dragHintPill');
+    var hintText = document.getElementById('dragHintText');
     var dropZone = document.getElementById('dropZoneEmpty');
+    var wmCard = document.getElementById('card-watermark');
+    var wmEditorBox = document.getElementById('watermarkEditorBox');
+    var maskCard = document.getElementById('card-mask');
     var hideTimer = null;
 
     function hasDraggedFiles(e) {
@@ -1400,53 +1414,95 @@ function filterImageFiles(fileList) {
         return Array.from(e.dataTransfer.types).indexOf('Files') !== -1;
     }
 
-    function showDropOverlay() {
-        overlay.classList.remove('hide');
-        if (dropZone) dropZone.classList.add('drag-over');
-        clearTimeout(hideTimer);
-        hideTimer = setTimeout(hideDropOverlay, 450);
+    function getTargetElement(e) {
+        if (!e.target) return null;
+        return e.target.nodeType === 3 ? e.target.parentElement : e.target;
     }
 
-    function hideDropOverlay() {
+    function detectZone(e) {
+        var el = getTargetElement(e);
+        if (!el || !el.closest) return 'puzzle';
+        if (el.closest('#watermarkEditor')) return 'wm-editor';
+        if (el.closest('#card-watermark')) return 'wm-card';
+        if (el.closest('#maskImageEditor') || el.closest('#customMaskImgBox')) return 'mask';
+        return 'puzzle';
+    }
+
+    function updateVisualState(zone) {
+        hintPill.classList.remove('hide', 'wm-mode', 'mask-mode');
+        if (wmCard) wmCard.classList.remove('wm-drag-active');
+        if (wmEditorBox) wmEditorBox.classList.remove('wm-drag-active');
+        if (maskCard) maskCard.classList.remove('mask-drag-active');
+        if (dropZone) dropZone.classList.remove('drag-over');
+
+        if (zone === 'wm-editor') {
+            hintPill.classList.add('wm-mode');
+            hintText.textContent = '松开鼠标即可更换当前水印图片';
+            if (wmEditorBox) wmEditorBox.classList.add('wm-drag-active');
+        } else if (zone === 'wm-card') {
+            hintPill.classList.add('wm-mode');
+            hintText.textContent = '松开鼠标即可添加为水印图片';
+            if (wmCard) wmCard.classList.add('wm-drag-active');
+        } else if (zone === 'mask') {
+            hintPill.classList.add('mask-mode');
+            hintText.textContent = '松开鼠标即可设为自定义遮罩图片';
+            if (maskCard) maskCard.classList.add('mask-drag-active');
+        } else {
+            hintText.textContent = '松开鼠标导入拼图图片（拖到左侧“水印”框内可添加水印）';
+            if (dropZone) dropZone.classList.add('drag-over');
+        }
         clearTimeout(hideTimer);
-        overlay.classList.add('hide');
+        hideTimer = setTimeout(clearVisualState, 400);
+    }
+
+    function clearVisualState() {
+        clearTimeout(hideTimer);
+        hintPill.classList.add('hide');
+        if (wmCard) wmCard.classList.remove('wm-drag-active');
+        if (wmEditorBox) wmEditorBox.classList.remove('wm-drag-active');
+        if (maskCard) maskCard.classList.remove('mask-drag-active');
         if (dropZone) dropZone.classList.remove('drag-over');
     }
 
     document.addEventListener('dragenter', function(e) {
         if (!hasDraggedFiles(e)) return;
         e.preventDefault();
-        showDropOverlay();
+        updateVisualState(detectZone(e));
     });
 
     document.addEventListener('dragover', function(e) {
         if (!hasDraggedFiles(e)) return;
         e.preventDefault();
         e.dataTransfer.dropEffect = 'copy';
-        showDropOverlay();
+        updateVisualState(detectZone(e));
     });
 
     document.addEventListener('dragleave', function(e) {
         if (!e.relatedTarget || e.relatedTarget === document.documentElement) {
-            hideDropOverlay();
+            clearVisualState();
         }
     });
 
-    document.addEventListener('dragend', hideDropOverlay);
-    window.addEventListener('blur', hideDropOverlay);
+    document.addEventListener('dragend', clearVisualState);
+    window.addEventListener('blur', clearVisualState);
 
     document.addEventListener('drop', function(e) {
         if (!hasDraggedFiles(e)) return;
         e.preventDefault();
-        hideDropOverlay();
+        var zone = detectZone(e);
+        clearVisualState();
 
         var imgFiles = filterImageFiles(e.dataTransfer.files);
         if (imgFiles.length === 0) {
             showToast('未检测到图片文件');
             return;
         }
-        if (e.target && e.target.closest && e.target.closest('#wmUploadLabel')) {
-            handleWatermarkFileUpload(imgFiles[0]);
+        if (zone === 'wm-editor') {
+            handleReplaceWatermarkFile(imgFiles[0]);
+        } else if (zone === 'wm-card') {
+            handleWatermarkFilesUpload(imgFiles);
+        } else if (zone === 'mask') {
+            handleMaskFileUpload(imgFiles[0]);
         } else {
             processFiles(imgFiles);
         }
@@ -1492,24 +1548,28 @@ function readFileAsImage(file) {
     });
 }
 
-async function handleWatermarkFileUpload(file) {
-    if (!file) return;
+async function handleWatermarkFilesUpload(files) {
+    var list = Array.isArray(files) ? files : (files ? [files] : []);
+    if (list.length === 0) return;
+    var lastAddedId = null;
     try {
-        var img = await readFileAsImage(file);
-        var defaultName = file.name ? file.name.replace(/\.[^/.]+$/, '') : ('水印 ' + (watermarkList.length + 1));
-        var newId = Date.now() + '_' + Math.random().toString(36).substr(2, 5);
-        var newWm = {
-            id: newId,
-            name: defaultName,
-            img: img,
-            x: 0.5, y: 0.5,
-            size: 1.0, opacity: 1,
-            repeat: false, blendEnabled: false, blendMode: 'multiply',
-            scope: 'cell',
-            enabled: true
-        };
-        watermarkList.push(newWm);
-
+        for (var i = 0; i < list.length; i++) {
+            var file = list[i];
+            var img = await readFileAsImage(file);
+            var defaultName = file.name ? file.name.replace(/\.[^/.]+$/, '') : ('水印 ' + (watermarkList.length + 1));
+            var newId = Date.now() + '_' + i + '_' + Math.random().toString(36).substr(2, 5);
+            watermarkList.push({
+                id: newId,
+                name: defaultName,
+                img: img,
+                x: 0.5, y: 0.5,
+                size: 1.0, opacity: 1,
+                repeat: false, blendEnabled: false, blendMode: 'multiply',
+                scope: 'cell',
+                enabled: true
+            });
+            lastAddedId = newId;
+        }
         document.getElementById('watermarkToggle').checked = true;
         document.getElementById('watermarkPanel').classList.remove('hide');
         document.getElementById('fold-btn-watermark').textContent = '收起';
@@ -1517,23 +1577,17 @@ async function handleWatermarkFileUpload(file) {
         await saveWatermarkListToStorage();
         renderWmList();
         onSettingChanged();
-        showToast('水印已上传并自动保存');
-        editWatermarkById(newId, true);
+        showToast(list.length > 1 ? ('已上传 ' + list.length + ' 个水印并自动保存') : '水印已上传并自动保存');
+        if (lastAddedId && list.length === 1) {
+            editWatermarkById(lastAddedId, true);
+        }
     } catch (err) {
         console.error(err);
         alert('水印图片读取失败，请重试');
     }
 }
 
-document.getElementById('watermarkFile').addEventListener('change', function(e) {
-    var file = e.target.files[0];
-    this.value = '';
-    handleWatermarkFileUpload(file);
-});
-
-document.getElementById('replaceWatermarkFile').addEventListener('change', async function(e) {
-    var file = e.target.files[0];
-    this.value = '';
+async function handleReplaceWatermarkFile(file) {
     if (!file) return;
     try {
         var img = await readFileAsImage(file);
@@ -1547,6 +1601,18 @@ document.getElementById('replaceWatermarkFile').addEventListener('change', async
     } catch (err) {
         alert('更换水印图片失败');
     }
+}
+
+document.getElementById('watermarkFile').addEventListener('change', function(e) {
+    var files = filterImageFiles(e.target.files);
+    this.value = '';
+    handleWatermarkFilesUpload(files);
+});
+
+document.getElementById('replaceWatermarkFile').addEventListener('change', function(e) {
+    var file = e.target.files[0];
+    this.value = '';
+    handleReplaceWatermarkFile(file);
 });
 
 function editWatermarkById(id, isNew) {
@@ -2415,9 +2481,7 @@ function setMaskType(type) {
     if (maskedNums.size > 0) onSettingChanged();
 }
 
-document.getElementById('maskImgFile').addEventListener('change', async function(e) {
-    var file = e.target.files[0];
-    this.value = '';
+async function handleMaskFileUpload(file) {
     if (!file) return;
     try {
         var img = await readFileAsImage(file);
@@ -2434,6 +2498,12 @@ document.getElementById('maskImgFile').addEventListener('change', async function
     } catch (err) {
         alert('遮罩图片加载失败');
     }
+}
+
+document.getElementById('maskImgFile').addEventListener('change', function(e) {
+    var file = e.target.files[0];
+    this.value = '';
+    handleMaskFileUpload(file);
 });
 
 function openMaskImgEditor() {
@@ -2812,28 +2882,7 @@ function getPreviewPriceBadgeStyle() {
     return 'background:' + bgColor + ';color:' + textColor + ';' + radiusCSS + posCSS;
 }
 
-function buildThumbWatermarkHTML(originalIndex) {
-    var watermarkEnabled = document.getElementById('watermarkToggle').checked;
-    if (!watermarkEnabled || watermarkList.length === 0) return '';
-    var cellWms = watermarkList.filter(function(w) { return w && w.enabled && w.img && w.scope !== 'full'; });
-    if (cellWms.length === 0) return '';
-
-    var html = '<div class="wm-thumb-layer">';
-    cellWms.forEach(function(wmCfg) {
-        var pos = getDrawWmPosition(originalIndex, wmCfg);
-        var wmPctW = pos.size * 100;
-        var op = pos.opacity !== undefined ? pos.opacity : 1;
-        var blendCSS = (pos.blendEnabled && pos.blendMode) ? ('mix-blend-mode:' + pos.blendMode + ';') : '';
-        if (pos.repeat) {
-            html += '<div style="position:absolute;inset:0;background-image:url(\'' + wmCfg.img.src + '\');background-size:' + wmPctW + '% auto;background-position:' + (pos.x * 100) + '% ' + (pos.y * 100) + '%;background-repeat:repeat;opacity:' + op + ';' + blendCSS + '"></div>';
-        } else {
-            html += '<img src="' + wmCfg.img.src + '" style="position:absolute;width:' + wmPctW + '%;height:auto;left:' + (pos.x * 100) + '%;top:' + (pos.y * 100) + '%;transform:translate(-50%,-50%);opacity:' + op + ';pointer-events:none;' + blendCSS + '">';
-        }
-    });
-    html += '</div>';
-    return html;
-}
-
+/* 工作台缩略图保持原图清晰不遮挡，仅显示序号/标价/遮罩及操作按钮 */
 function rebuildPreview() {
     var preview = document.getElementById('preview');
     var dropZoneEmpty = document.getElementById('dropZoneEmpty');
@@ -2870,7 +2919,6 @@ function rebuildPreview() {
         div.className = 'thumb';
         var priceHTML = item.price ? '<span class="price-badge" style="' + badgeStyle + '">' + item.price + '</span>' : '';
         var numHTML = item.showNumber ? '<span class="num-badge">' + item.displayNum + '</span>' : '';
-        var wmOverlayHTML = item.isMasked ? '' : buildThumbWatermarkHTML(item.originalIndex);
         var maskHTML = '';
         if (item.isMasked) {
             if (maskType === 'black') {
@@ -2893,7 +2941,7 @@ function rebuildPreview() {
         var delHTML = '<button class="del-btn" onclick="deleteImage(' + item.originalIndex + ')">' + delSvg + '</button>';
         var moveHTML = '<button class="move-btn" onclick="moveImageTo(' + item.originalIndex + ')">移动</button>';
         var perWmHTML = hasCellWm ? '<button class="per-wm-btn" onclick="openPerWmEditor(' + item.originalIndex + ')" title="单图调整水印">' + wmSvg + '</button>' : '';
-        div.innerHTML = '<img class="thumb-pic" src="' + item.img.src + '">' + wmOverlayHTML + numHTML + priceHTML + delHTML + moveHTML + perWmHTML + maskHTML;
+        div.innerHTML = '<img class="thumb-pic" src="' + item.img.src + '">' + numHTML + priceHTML + delHTML + moveHTML + perWmHTML + maskHTML;
         preview.appendChild(div);
     });
 
@@ -3133,7 +3181,7 @@ async function generateAll(onlyUnsold) {
         generatedCanvases.push({ canvas: canvas, index: i + 1 });
     }
     hideLoading();
-    if (generatedCanvases.length >= 3) renderBatchView(container);
+    if (generatedCanvases.length >= 2) renderBatchView(container);
     else renderSingleView(container);
     container.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
