@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#eef2f7">
-    <title>玉灵溪拼图工具 v2.9</title>
+    <title>玉灵溪拼图工具 v2.9.2</title>
     <style>
         :root {
             --bg: #eef2f7;
@@ -53,6 +53,11 @@
         #card-mask { order: 6; }
         #card-archive { order: 7; }
         #card-results { order: 8; }
+
+        @media (max-width: 959px), (pointer: coarse) {
+            .desktop-only-hint,
+            .desktop-only-inline { display: none !important; }
+        }
 
         @media (min-width: 960px) {
             body { padding: 18px 24px 28px; }
@@ -102,7 +107,7 @@
         }
         .header-title h1 {
             margin: 0; font-size: 17px; font-weight: 700;
-            letter-spacing: -0.2px; display: flex; align-items: center; gap: 6px;
+            letter-spacing: -0.2px; display: flex; align-items: center; gap: 6px; white-space: nowrap;
         }
         .ver-badge {
             font-size: 11px; font-weight: 600; color: var(--primary-deep);
@@ -111,7 +116,7 @@
         .header-stats {
             font-size: 12px; color: var(--ink-2);
             background: rgba(255,255,255,0.9); border: 1px solid var(--border);
-            padding: 5px 11px; border-radius: 999px; font-weight: 600; flex-shrink: 0;
+            padding: 5px 11px; border-radius: 999px; font-weight: 600; flex-shrink: 0; white-space: nowrap;
         }
 
         .box {
@@ -133,7 +138,7 @@
             box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.28) !important;
             background: #f5f3ff;
         }
-        .box-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .box-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
         .box-head-left { display: flex; align-items: center; gap: 8px; cursor: pointer; flex: 1; min-width: 0; }
         .title-ico {
             width: 26px; height: 26px; border-radius: 8px;
@@ -146,15 +151,15 @@
         .title-ico.purple { color: #7c3aed; background: #f5f3ff; border-color: #ddd6fe; }
         .title-ico.indigo { color: #4f46e5; background: #eef2ff; border-color: #c7d2fe; }
 
-        .box-title-txt { font-size: 15px; font-weight: 700; color: var(--ink); }
+        .box-title-txt { font-size: 15px; font-weight: 700; color: var(--ink); white-space: nowrap; flex-shrink: 0; }
         .box-sub-txt {
             font-size: 11px; color: var(--ink-3); font-weight: 500;
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0;
         }
         .fold-btn {
             border: none; background: var(--sub-bg); color: var(--ink-2);
             font-size: 12px; font-weight: 600; height: 26px; padding: 0 9px;
-            border-radius: 999px; cursor: pointer;
+            border-radius: 999px; cursor: pointer; white-space: nowrap; flex-shrink: 0;
         }
         .panel-inner { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
 
@@ -270,7 +275,6 @@
         .info-bar.danger { color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; }
         .info-bar.neutral { color: var(--ink-2); background: var(--sub-bg); border: 1px solid var(--border); }
 
-        /* 水印套组（文件夹）管理区 + 套组大开关 */
         .wm-folder-bar {
             background: var(--sub-bg);
             border: 1px solid var(--border);
@@ -282,31 +286,61 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 6px;
+            gap: 8px;
             margin-bottom: 8px;
         }
         .wm-folder-top-title {
-            font-size: 12px;
+            font-size: 13px;
             font-weight: 700;
-            color: var(--ink-2);
-            display: flex;
+            color: var(--ink);
+            display: inline-flex;
             align-items: center;
             gap: 5px;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
-        .wm-folder-actions { display: flex; gap: 4px; align-items: center; }
+        .wm-folder-actions {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            flex-shrink: 0;
+        }
         .wm-folder-actions button {
-            height: 24px; padding: 0 8px; border: 1px solid var(--border);
-            background: #fff; color: var(--ink-2); border-radius: 7px;
-            font-size: 11px; font-weight: 600; cursor: pointer;
+            height: 26px;
+            padding: 0 9px;
+            border: 1px solid var(--border);
+            background: #fff;
+            color: var(--ink-2);
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
         .wm-folder-actions button.add { background: #fffbeb; border-color: #fde68a; color: #b45309; }
         .wm-folder-actions button.del { color: var(--red); border-color: #fecaca; background: #fef2f2; }
-        .wm-folder-list { display: flex; flex-wrap: wrap; gap: 6px; }
+
+        .wm-folder-list {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 7px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding-bottom: 4px;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 transparent;
+        }
+        .wm-folder-list::-webkit-scrollbar { height: 5px; }
+        .wm-folder-list::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+        .wm-folder-list::-webkit-scrollbar-track { background: transparent; }
+
         .wm-folder-chip {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 4px 8px 4px 10px;
+            padding: 5px 8px 5px 10px;
             border-radius: 10px;
             border: 1px solid var(--border);
             background: #fff;
@@ -315,7 +349,8 @@
             font-weight: 600;
             cursor: pointer;
             transition: all 0.14s;
-            max-width: 100%;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
         .wm-folder-chip.viewing {
             border-color: #f59e0b;
@@ -323,9 +358,7 @@
             color: #b45309;
             box-shadow: 0 2px 6px rgba(245, 158, 11, 0.18);
         }
-        .wm-folder-chip.folder-off {
-            opacity: 0.65;
-        }
+        .wm-folder-chip.folder-off { opacity: 0.6; }
         .wm-folder-chip span.cnt {
             font-size: 10px;
             padding: 0 5px;
@@ -336,6 +369,7 @@
             background: rgba(245, 158, 11, 0.18);
             color: #b45309;
         }
+
         .wm-active-folder-bar {
             display: flex;
             align-items: center;
@@ -355,8 +389,15 @@
             border-color: var(--border);
             color: var(--ink-3);
         }
-        .wm-list.folder-off-dim {
-            opacity: 0.55;
+        .wm-list.folder-off-dim { opacity: 0.55; }
+
+        .wm-bottom-tip {
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px dashed var(--border);
+            font-size: 11px;
+            color: var(--ink-3);
+            text-align: center;
         }
 
         .drop-zone-empty {
@@ -399,12 +440,6 @@
         }
         .drag-hint-pill.wm-mode { background: rgba(217, 119, 6, 0.96); }
         .drag-hint-pill.mask-mode { background: rgba(124, 58, 237, 0.96); }
-
-        .wm-drop-hint {
-            margin-top: 8px; border: 1.5px dashed #fcd34d; background: #fffbeb;
-            color: #b45309; border-radius: 10px; padding: 7px 10px;
-            font-size: 12px; text-align: center; font-weight: 600;
-        }
 
         #preview {
             display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
@@ -955,7 +990,7 @@
             <div class="header-logo">
                 <svg class="ico ico-lg" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
             </div>
-            <h1>玉灵溪拼图工具 <span class="ver-badge">v2.9</span></h1>
+            <h1>玉灵溪拼图工具 <span class="ver-badge">v2.9.2</span></h1>
         </div>
         <div class="header-stats" id="topStats">0张 · 4×4</div>
     </div>
@@ -1006,7 +1041,7 @@
                         <input type="file" id="file" class="sr-file-input" multiple accept="image/*">
                         <span class="btn small">
                             <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-                            添加 / 拖入图片 (<span id="count">0</span>)
+                            <span>添加<span class="desktop-only-inline"> / 拖入</span>图片 (<span id="count">0</span>)</span>
                         </span>
                     </label>
                     <button id="clearImagesBtn" class="btn small soft-red hide" style="flex:0.55;" onclick="clearAllImages()">
@@ -1060,7 +1095,7 @@
                 </div>
             </div>
 
-            <!-- 3. 水印模块（套组文件夹 + 套组独立大开关） -->
+            <!-- 3. 水印模块（横向滑动套组 + 套组总开关） -->
             <div class="box" id="card-watermark">
                 <div class="box-head">
                     <div class="box-head-left" onclick="toggleFold('watermark')">
@@ -1081,7 +1116,7 @@
                         <div class="wm-folder-top">
                             <span class="wm-folder-top-title">
                                 <svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-                                水印套组（点名称打开 · 拨开关总控）
+                                水印套组
                             </span>
                             <div class="wm-folder-actions">
                                 <button type="button" class="add" onclick="createWmFolder()">+ 新建套组</button>
@@ -1096,13 +1131,12 @@
                         <input type="file" id="watermarkFile" class="sr-file-input" multiple accept="image/png,image/webp,image/svg+xml,image/jpeg">
                         <span class="btn small orange">
                             <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                            <span id="wmUploadBtnText">添加到当前套组（可拖入图片）</span>
+                            <span id="wmUploadBtnText">添加到当前套组</span>
                         </span>
                     </label>
-                    <div class="wm-drop-hint">提示：把图片直接拖进这个橙色水印框里即可添加到当前打开的套组</div>
 
                     <div class="wm-active-folder-bar" id="wmActiveFolderBar">
-                        <span id="wmActiveFolderLabel">当前查看：默认套组</span>
+                        <span id="wmActiveFolderLabel">当前打开：默认套组</span>
                         <span style="display:inline-flex;align-items:center;gap:6px;">
                             <span>套组总开关</span>
                             <label class="switch mini"><input type="checkbox" id="activeFolderSwitch" onchange="toggleViewingFolderEnabled()"><span class="slider"></span></label>
@@ -1110,6 +1144,10 @@
                     </div>
 
                     <div class="wm-list" id="wmList"></div>
+
+                    <div class="desktop-only-hint wm-bottom-tip">
+                        提示：把图片直接拖进这个水印卡片里，即可自动添加到当前打开的套组
+                    </div>
                 </div>
             </div>
 
@@ -1225,7 +1263,7 @@
                             <input type="file" id="maskImgFile" class="sr-file-input" accept="image/png,image/webp,image/svg+xml,image/jpeg">
                             <span class="btn small indigo">
                                 <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                                上传或拖入自定义遮罩图片
+                                <span>上传<span class="desktop-only-inline">或拖入</span>自定义遮罩图片</span>
                             </span>
                         </label>
                         <div id="maskImgStatusInfo" class="wm-item hide" style="margin-top:8px;">
@@ -1376,10 +1414,9 @@ var maskedNums = new Set();
 var prices = {};
 var priceShape = 'round';
 
-/* 水印套组文件夹结构：每个套组有独立大开关 enabled */
-var wmFolders = []; // [{ id, name, enabled, watermarks: [...] }]
+var wmFolders = [];
 var activeWmFolderId = null;
-var watermarkList = []; // 指向当前查看套组的 watermarks
+var watermarkList = [];
 
 var editingWatermarkId = null;
 var editingIsNewUpload = false;
@@ -1416,7 +1453,6 @@ function getActiveWmFolder() {
     return found;
 }
 
-/* 汇总所有已开启套组中已开启的水印 */
 function getAllActiveWatermarks() {
     if (!document.getElementById('watermarkToggle').checked) return [];
     var result = [];
@@ -1691,11 +1727,23 @@ function filterImageFiles(fileList) {
     });
 })();
 
+(function initFolderWheelScroll() {
+    var list = document.getElementById('wmFolderList');
+    if (!list) return;
+    list.addEventListener('wheel', function(e) {
+        if (list.scrollWidth > list.clientWidth && Math.abs(e.deltaY) > 0) {
+            e.preventDefault();
+            list.scrollLeft += e.deltaY;
+        }
+    }, { passive: false });
+})();
+
 /* ========== 水印套组（文件夹 + 大开关） ========== */
 function renderWmFolders() {
     var container = document.getElementById('wmFolderList');
     container.innerHTML = '';
     var activeFolder = getActiveWmFolder();
+    var viewingChip = null;
 
     wmFolders.forEach(function(folder) {
         var chip = document.createElement('div');
@@ -1734,10 +1782,18 @@ function renderWmFolders() {
         chip.appendChild(cntSpan);
         chip.appendChild(switchLabel);
         container.appendChild(chip);
+
+        if (isViewing) viewingChip = chip;
     });
 
+    if (viewingChip && viewingChip.scrollIntoView) {
+        try { viewingChip.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' }); } catch (_) {}
+    }
+
     var uploadText = document.getElementById('wmUploadBtnText');
-    if (uploadText) uploadText.textContent = '添加到「' + activeFolder.name + '」（可拖入图片）';
+    if (uploadText) {
+        uploadText.innerHTML = '添加到「' + escapeHtmlText(activeFolder.name) + '」<span class="desktop-only-inline">（可拖入）</span>';
+    }
 
     var activeBar = document.getElementById('wmActiveFolderBar');
     var activeLbl = document.getElementById('wmActiveFolderLabel');
@@ -1746,6 +1802,12 @@ function renderWmFolders() {
     activeBar.classList.toggle('is-off', !activeOn);
     activeLbl.textContent = '当前打开：' + activeFolder.name + (activeOn ? '（已启用）' : '（已总控关闭）');
     activeSwitch.checked = activeOn;
+}
+
+function escapeHtmlText(str) {
+    var d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
 }
 
 async function selectWmFolder(folderId) {
@@ -2329,7 +2391,7 @@ function renderWmList() {
     container.classList.toggle('folder-off-dim', activeFolder.enabled === false);
 
     if (watermarkList.length === 0) {
-        container.innerHTML = '<div class="info-bar neutral" style="margin-bottom:0;">套组「' + activeFolder.name + '」暂无水印，点击或拖入图片添加</div>';
+        container.innerHTML = '<div class="info-bar neutral" style="margin-bottom:0;">套组「' + escapeHtmlText(activeFolder.name) + '」暂无水印，点击上方按钮添加</div>';
         return;
     }
 
@@ -2486,7 +2548,7 @@ async function loadWatermarkListFromStorage() {
     }
 }
 
-/* ========== 单张图独立水印编辑器（跨所有已开启套组） ========== */
+/* ========== 单张图独立水印编辑器 ========== */
 function openPerWmEditor(imageIndex) {
     var enabledWms = getAllActiveWatermarks().filter(function(w) { return w.scope !== 'full'; });
     if (enabledWms.length === 0) { alert('当前没有已开启的「每格小图」水印'); return; }
@@ -3373,7 +3435,6 @@ function rebuildPreview() {
     updateInfo();
 }
 
-/* 工作台「预览整图效果」支持全部页按需懒加载 + 左右 < > 翻页 */
 function previewFullPages() {
     if (!images.length) return;
     var items = buildItems(false);
