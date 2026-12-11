@@ -7,7 +7,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#eef2f7">
-    <title>玉灵溪拼图工具 v2.7.2</title>
+    <title>玉灵溪拼图工具 v2.8</title>
     <style>
         :root {
             --bg: #eef2f7;
@@ -267,6 +267,91 @@
         .info-bar.danger { color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; }
         .info-bar.neutral { color: var(--ink-2); background: var(--sub-bg); border: 1px solid var(--border); }
 
+        /* 水印套组（文件夹）管理区 */
+        .wm-folder-bar {
+            background: var(--sub-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+        .wm-folder-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .wm-folder-top-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--ink-2);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .wm-folder-actions {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+        }
+        .wm-folder-actions button {
+            height: 24px;
+            padding: 0 8px;
+            border: 1px solid var(--border);
+            background: #fff;
+            color: var(--ink-2);
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .wm-folder-actions button.add {
+            background: #fffbeb;
+            border-color: #fde68a;
+            color: #b45309;
+        }
+        .wm-folder-actions button.del {
+            color: var(--red);
+            border-color: #fecaca;
+            background: #fef2f2;
+        }
+        .wm-folder-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .wm-folder-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+            background: #fff;
+            color: var(--ink-2);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.14s;
+            max-width: 100%;
+        }
+        .wm-folder-chip.active {
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+            border-color: transparent;
+            color: #fff;
+            box-shadow: 0 3px 8px rgba(245, 158, 11, 0.25);
+        }
+        .wm-folder-chip span.cnt {
+            font-size: 10px;
+            padding: 0 5px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.08);
+        }
+        .wm-folder-chip.active span.cnt {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
         .drop-zone-empty {
             margin-top: 10px;
             border: 2px dashed #cbd5e1;
@@ -522,6 +607,7 @@
         }
         .scope-seg button.active { background: #fff; color: var(--primary-deep); box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08); }
 
+        /* 大图预览 + 上一张/下一张切换按钮 */
         .zoom-overlay {
             position: fixed; inset: 0; background: rgba(15, 23, 42, 0.94); z-index: 5000;
             display: flex; flex-direction: column; justify-content: space-between; align-items: center;
@@ -538,11 +624,41 @@
         }
         .zoom-viewport:active { cursor: grabbing; }
         .zoom-viewport img {
-            max-width: 95vw; max-height: 80vh; object-fit: contain; border-radius: 8px; background: #fff;
+            max-width: 92vw; max-height: 80vh; object-fit: contain; border-radius: 8px; background: #fff;
             transform-origin: center center; will-change: transform; box-shadow: 0 4px 25px rgba(0,0,0,0.6);
             -webkit-user-drag: none;
         }
-        .zoom-footer { display: flex; gap: 8px; align-items: center; z-index: 5002; margin-top: 8px; }
+        .zoom-nav-btn {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: rgba(15, 23, 42, 0.62);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.32);
+            color: #fff;
+            cursor: pointer;
+            z-index: 5005;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 700;
+            transition: background 0.15s, transform 0.12s;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+        }
+        .zoom-nav-btn:hover { background: rgba(59, 130, 246, 0.85); }
+        .zoom-nav-btn:active { transform: translateY(-50%) scale(0.92); }
+        .zoom-nav-btn.prev { left: 14px; }
+        .zoom-nav-btn.next { right: 14px; }
+        @media (max-width: 640px) {
+            .zoom-nav-btn { width: 38px; height: 38px; }
+            .zoom-nav-btn.prev { left: 8px; }
+            .zoom-nav-btn.next { right: 8px; }
+        }
+        .zoom-footer { display: flex; gap: 8px; align-items: center; z-index: 5002; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
         .zoom-ctrl-btn {
             height: 40px; padding: 0 15px; font-size: 14px; font-weight: 700;
             background: rgba(255,255,255,0.18); color: #fff;
@@ -618,6 +734,11 @@
                 <input type="file" id="replaceWatermarkFile" class="sr-file-input" accept="image/png,image/webp,image/svg+xml,image/jpeg">
                 <span class="btn small indigo" style="padding:0 12px;width:auto;">更换图片</span>
             </label>
+        </div>
+
+        <div class="row">
+            <label>所属套组</label>
+            <select id="watermarkFolderSelect"></select>
         </div>
 
         <div class="row">
@@ -807,9 +928,15 @@
     </div>
 </div>
 
-<!-- 大图双指/鼠标缩放预览 -->
+<!-- 大图双指/鼠标缩放预览 + 上一张/下一张切换 -->
 <div id="imgPreviewOverlay" class="zoom-overlay hide">
-    <div class="zoom-header">双指捏合或滚轮放大 / 拖动平移 / 双击放大还原 / 右键或长按保存高清图</div>
+    <div class="zoom-header" id="zoomHeaderText">双指捏合或滚轮放大 / 拖动平移 / 右键或长按保存高清图</div>
+    <button class="zoom-nav-btn prev hide" id="zoomPrevBtn" onclick="stepPreviewImage(-1)" title="上一张 (←)">
+        <svg class="ico ico-lg" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <button class="zoom-nav-btn next hide" id="zoomNextBtn" onclick="stepPreviewImage(1)" title="下一张 (→)">
+        <svg class="ico ico-lg" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
     <div class="zoom-viewport" id="zoomViewport">
         <img id="imgPreviewTarget" src="" alt="预览大图" draggable="false" ondragstart="return false;" />
     </div>
@@ -834,7 +961,7 @@
             <div class="header-logo">
                 <svg class="ico ico-lg" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
             </div>
-            <h1>玉灵溪拼图工具 <span class="ver-badge">v2.7.2</span></h1>
+            <h1>玉灵溪拼图工具 <span class="ver-badge">v2.8</span></h1>
         </div>
         <div class="header-stats" id="topStats">0张 · 4×4</div>
     </div>
@@ -939,7 +1066,7 @@
                 </div>
             </div>
 
-            <!-- 3. 水印模块 -->
+            <!-- 3. 水印模块（含文件夹套组管理） -->
             <div class="box" id="card-watermark">
                 <div class="box-head">
                     <div class="box-head-left" onclick="toggleFold('watermark')">
@@ -947,7 +1074,7 @@
                             <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
                         </span>
                         <span class="box-title-txt">水印</span>
-                        <span class="box-sub-txt" id="wmCountSub">支持单格/整图全屏 · 自动保存</span>
+                        <span class="box-sub-txt" id="wmCountSub">套组文件夹 · 自动保存</span>
                     </div>
                     <div style="display:flex;align-items:center;gap:8px;">
                         <button class="fold-btn" id="fold-btn-watermark" onclick="toggleFold('watermark')">展开</button>
@@ -956,14 +1083,30 @@
                 </div>
 
                 <div id="watermarkPanel" class="panel-inner hide">
+                    <!-- 套组文件夹栏 -->
+                    <div class="wm-folder-bar">
+                        <div class="wm-folder-top">
+                            <span class="wm-folder-top-title">
+                                <svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                                水印套组（点哪个用哪个）
+                            </span>
+                            <div class="wm-folder-actions">
+                                <button type="button" class="add" onclick="createWmFolder()">+ 新建套组</button>
+                                <button type="button" onclick="renameActiveWmFolder()">改名</button>
+                                <button type="button" class="del" onclick="deleteActiveWmFolder()">删套组</button>
+                            </div>
+                        </div>
+                        <div class="wm-folder-list" id="wmFolderList"></div>
+                    </div>
+
                     <label class="file-label-btn" id="wmUploadLabel">
                         <input type="file" id="watermarkFile" class="sr-file-input" multiple accept="image/png,image/webp,image/svg+xml,image/jpeg">
                         <span class="btn small orange">
                             <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                            点击或拖入水印图片到这里（自动保存）
+                            <span id="wmUploadBtnText">添加到当前套组（可拖入图片）</span>
                         </span>
                     </label>
-                    <div class="wm-drop-hint">提示：把图片直接拖进这个橙色水印框里即可添加水印</div>
+                    <div class="wm-drop-hint">提示：把图片直接拖进这个橙色水印框里即可添加到当前打开的套组</div>
                     <div class="wm-list" id="wmList"></div>
                 </div>
             </div>
@@ -1155,7 +1298,6 @@
         </div>
 
         <div class="right-col">
-            <!-- 图片实时预览与拖拽区 -->
             <div class="box" id="card-preview">
                 <div class="box-head">
                     <div style="display:flex;align-items:center;gap:8px;">
@@ -1184,7 +1326,6 @@
                 <div id="preview" class="hide"></div>
             </div>
 
-            <!-- 7. 生成与结果区 -->
             <div class="box" id="card-results">
                 <div class="info-bar neutral" id="msg" style="margin-top:0;">请先添加图片</div>
                 <div class="desktop-action-row">
@@ -1209,7 +1350,6 @@
     <div class="watermark-foot">玉灵溪祝各位老师用的愉快</div>
 </div>
 
-<!-- 移动端底部快捷生成栏 -->
 <div class="floating-bar">
     <div class="floating-inner">
         <button class="btn orange" style="flex:0.9;" onclick="generateAll(true)">
@@ -1233,7 +1373,12 @@ var perWmTempOffsets = {};
 var maskedNums = new Set();
 var prices = {};
 var priceShape = 'round';
-var watermarkList = [];
+
+/* 水印套组文件夹数据结构 */
+var wmFolders = []; // [{ id, name, watermarks: [...] }]
+var activeWmFolderId = null;
+var watermarkList = []; // 指向当前激活套组的 watermarks 数组
+
 var editingWatermarkId = null;
 var editingIsNewUpload = false;
 var generatedCanvases = [];
@@ -1253,6 +1398,20 @@ var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
 var layoutSel = document.getElementById('layout');
 var outCountInput = document.getElementById('outCount');
 var msgBox = document.getElementById('msg');
+
+function getActiveWmFolder() {
+    if (!wmFolders.length) {
+        wmFolders.push({ id: 'folder_default', name: '默认套组', watermarks: [] });
+        activeWmFolderId = 'folder_default';
+    }
+    var found = wmFolders.find(function(f) { return f.id === activeWmFolderId; });
+    if (!found) {
+        found = wmFolders[0];
+        activeWmFolderId = found.id;
+    }
+    watermarkList = found.watermarks;
+    return found;
+}
 
 function showToast(text) {
     var t = document.getElementById('toast');
@@ -1392,7 +1551,7 @@ function buildItems(onlyUnsold) {
     return items;
 }
 
-/* ========== 全局拖拽：支持拼图 / 整个水印卡片 / 水印编辑器 / 遮罩卡片 ========== */
+/* ========== 全局拖拽 ========== */
 function filterImageFiles(fileList) {
     return Array.from(fileList || []).filter(function(f) {
         if (f.type && f.type.indexOf('image/') === 0) return true;
@@ -1440,8 +1599,9 @@ function filterImageFiles(fileList) {
             hintText.textContent = '松开鼠标即可更换当前水印图片';
             if (wmEditorBox) wmEditorBox.classList.add('wm-drag-active');
         } else if (zone === 'wm-card') {
+            var activeFolder = getActiveWmFolder();
             hintPill.classList.add('wm-mode');
-            hintText.textContent = '松开鼠标即可添加为水印图片';
+            hintText.textContent = '松开鼠标添加到套组「' + activeFolder.name + '」';
             if (wmCard) wmCard.classList.add('wm-drag-active');
         } else if (zone === 'mask') {
             hintPill.classList.add('mask-mode');
@@ -1478,9 +1638,7 @@ function filterImageFiles(fileList) {
     });
 
     document.addEventListener('dragleave', function(e) {
-        if (!e.relatedTarget || e.relatedTarget === document.documentElement) {
-            clearVisualState();
-        }
+        if (!e.relatedTarget || e.relatedTarget === document.documentElement) clearVisualState();
     });
 
     document.addEventListener('dragend', clearVisualState);
@@ -1508,6 +1666,83 @@ function filterImageFiles(fileList) {
         }
     });
 })();
+
+/* ========== 水印套组（文件夹）操作 ========== */
+function renderWmFolders() {
+    var container = document.getElementById('wmFolderList');
+    container.innerHTML = '';
+    var activeFolder = getActiveWmFolder();
+
+    wmFolders.forEach(function(folder) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'wm-folder-chip' + (folder.id === activeFolder.id ? ' active' : '');
+        btn.onclick = function() { selectWmFolder(folder.id); };
+        btn.innerHTML = '<svg class="ico ico-xs" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>' +
+            '<span class="f-name"></span><span class="cnt">' + folder.watermarks.length + '</span>';
+        btn.querySelector('.f-name').textContent = folder.name;
+        container.appendChild(btn);
+    });
+
+    var uploadText = document.getElementById('wmUploadBtnText');
+    if (uploadText) uploadText.textContent = '添加到「' + activeFolder.name + '」（可拖入图片）';
+}
+
+async function selectWmFolder(folderId) {
+    if (activeWmFolderId === folderId) return;
+    activeWmFolderId = folderId;
+    var active = getActiveWmFolder();
+    await saveWatermarkListToStorage();
+    renderWmFolders();
+    renderWmList();
+    onSettingChanged();
+    showToast('已打开套组：' + active.name);
+}
+
+async function createWmFolder() {
+    var name = prompt('请输入新建水印套组（文件夹）名称：', '新套组 ' + (wmFolders.length + 1));
+    if (!name || !name.trim()) return;
+    var newFolder = {
+        id: 'folder_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
+        name: name.trim(),
+        watermarks: []
+    };
+    wmFolders.push(newFolder);
+    activeWmFolderId = newFolder.id;
+    getActiveWmFolder();
+    await saveWatermarkListToStorage();
+    renderWmFolders();
+    renderWmList();
+    onSettingChanged();
+    showToast('已创建并打开套组：' + newFolder.name);
+}
+
+async function renameActiveWmFolder() {
+    var active = getActiveWmFolder();
+    var newName = prompt('修改当前套组名称：', active.name);
+    if (!newName || !newName.trim() || newName.trim() === active.name) return;
+    active.name = newName.trim();
+    await saveWatermarkListToStorage();
+    renderWmFolders();
+    showToast('已重命名为：' + active.name);
+}
+
+async function deleteActiveWmFolder() {
+    if (wmFolders.length <= 1) {
+        alert('至少需要保留一个水印套组哦');
+        return;
+    }
+    var active = getActiveWmFolder();
+    if (!confirm('确定删除套组「' + active.name + '」（内含 ' + active.watermarks.length + ' 个水印）？')) return;
+    wmFolders = wmFolders.filter(function(f) { return f.id !== active.id; });
+    activeWmFolderId = wmFolders[0].id;
+    getActiveWmFolder();
+    await saveWatermarkListToStorage();
+    renderWmFolders();
+    renderWmList();
+    onSettingChanged();
+    showToast('已删除套组');
+}
 
 /* ========== 全局水印编辑器 ========== */
 var tempWatermarkImg = null;
@@ -1551,14 +1786,15 @@ function readFileAsImage(file) {
 async function handleWatermarkFilesUpload(files) {
     var list = Array.isArray(files) ? files : (files ? [files] : []);
     if (list.length === 0) return;
+    var activeFolder = getActiveWmFolder();
     var lastAddedId = null;
     try {
         for (var i = 0; i < list.length; i++) {
             var file = list[i];
             var img = await readFileAsImage(file);
-            var defaultName = file.name ? file.name.replace(/\.[^/.]+$/, '') : ('水印 ' + (watermarkList.length + 1));
+            var defaultName = file.name ? file.name.replace(/\.[^/.]+$/, '') : ('水印 ' + (activeFolder.watermarks.length + 1));
             var newId = Date.now() + '_' + i + '_' + Math.random().toString(36).substr(2, 5);
-            watermarkList.push({
+            activeFolder.watermarks.push({
                 id: newId,
                 name: defaultName,
                 img: img,
@@ -1570,14 +1806,16 @@ async function handleWatermarkFilesUpload(files) {
             });
             lastAddedId = newId;
         }
+        watermarkList = activeFolder.watermarks;
         document.getElementById('watermarkToggle').checked = true;
         document.getElementById('watermarkPanel').classList.remove('hide');
         document.getElementById('fold-btn-watermark').textContent = '收起';
 
         await saveWatermarkListToStorage();
+        renderWmFolders();
         renderWmList();
         onSettingChanged();
-        showToast(list.length > 1 ? ('已上传 ' + list.length + ' 个水印并自动保存') : '水印已上传并自动保存');
+        showToast(list.length > 1 ? ('已添加 ' + list.length + ' 个水印到「' + activeFolder.name + '」') : ('水印已保存到「' + activeFolder.name + '」'));
         if (lastAddedId && list.length === 1) {
             editWatermarkById(lastAddedId, true);
         }
@@ -1615,10 +1853,23 @@ document.getElementById('replaceWatermarkFile').addEventListener('change', funct
     handleReplaceWatermarkFile(file);
 });
 
+function populateEditorFolderSelect(selectedFolderId) {
+    var sel = document.getElementById('watermarkFolderSelect');
+    sel.innerHTML = '';
+    wmFolders.forEach(function(f) {
+        var opt = document.createElement('option');
+        opt.value = f.id;
+        opt.textContent = f.name + ' (' + f.watermarks.length + ')';
+        if (f.id === selectedFolderId) opt.selected = true;
+        sel.appendChild(opt);
+    });
+}
+
 function editWatermarkById(id, isNew) {
-    var idx = watermarkList.findIndex(function(w) { return w.id === id; });
+    var activeFolder = getActiveWmFolder();
+    var idx = activeFolder.watermarks.findIndex(function(w) { return w.id === id; });
     if (idx === -1) return;
-    var wm = watermarkList[idx];
+    var wm = activeFolder.watermarks[idx];
     editingWatermarkId = id;
     editingIsNewUpload = !!isNew;
     tempWatermarkImg = wm.img;
@@ -1629,6 +1880,7 @@ function editWatermarkById(id, isNew) {
     tempBlendEnabled = !!wm.blendEnabled;
     tempBlendMode = wm.blendMode || 'multiply';
     tempWatermarkScope = wm.scope === 'full' ? 'full' : 'cell';
+    populateEditorFolderSelect(activeFolder.id);
     showWatermarkEditor();
 }
 
@@ -1888,9 +2140,14 @@ function renderWatermarkPreview() {
 
 async function confirmWatermarkEdit() {
     if (!tempWatermarkImg) { alert('请先上传水印图片'); return; }
-    var existing = watermarkList.find(function(w) { return w.id === editingWatermarkId; });
+    var activeFolder = getActiveWmFolder();
+    var targetFolderId = document.getElementById('watermarkFolderSelect').value || activeFolder.id;
+    var targetFolder = wmFolders.find(function(f) { return f.id === targetFolderId; }) || activeFolder;
+
+    var existingIdx = activeFolder.watermarks.findIndex(function(w) { return w.id === editingWatermarkId; });
+    var existing = existingIdx !== -1 ? activeFolder.watermarks[existingIdx] : null;
     var inputName = document.getElementById('watermarkNameInput').value.trim();
-    var finalName = inputName || (existing && existing.name) || ('水印 ' + (watermarkList.length + 1));
+    var finalName = inputName || (existing && existing.name) || ('水印 ' + (targetFolder.watermarks.length + 1));
     var wmData = {
         id: editingWatermarkId || (Date.now() + '_' + Math.random().toString(36).substr(2, 5)),
         name: finalName,
@@ -1902,16 +2159,24 @@ async function confirmWatermarkEdit() {
         scope: tempWatermarkScope,
         enabled: existing ? existing.enabled : true
     };
-    if (existing) Object.assign(existing, wmData);
-    else watermarkList.push(wmData);
 
+    if (targetFolder.id === activeFolder.id) {
+        if (existing) Object.assign(existing, wmData);
+        else activeFolder.watermarks.push(wmData);
+    } else {
+        if (existingIdx !== -1) activeFolder.watermarks.splice(existingIdx, 1);
+        targetFolder.watermarks.push(wmData);
+    }
+
+    watermarkList = activeFolder.watermarks;
     editingIsNewUpload = false;
     editingWatermarkId = null;
     await saveWatermarkListToStorage();
     document.getElementById('watermarkEditor').classList.add('hide');
+    renderWmFolders();
     renderWmList();
     onSettingChanged();
-    showToast('水印设置已保存');
+    showToast(targetFolder.id !== activeFolder.id ? ('已移入套组「' + targetFolder.name + '」') : '水印设置已保存');
 }
 
 async function cancelWatermarkEdit() {
@@ -1922,8 +2187,11 @@ async function cancelWatermarkEdit() {
     document.getElementById('watermarkEditor').classList.add('hide');
 
     if (wasNew && cancelId) {
-        watermarkList = watermarkList.filter(function(w) { return w.id !== cancelId; });
+        var activeFolder = getActiveWmFolder();
+        activeFolder.watermarks = activeFolder.watermarks.filter(function(w) { return w.id !== cancelId; });
+        watermarkList = activeFolder.watermarks;
         await saveWatermarkListToStorage();
+        renderWmFolders();
         renderWmList();
         onSettingChanged();
         showToast('已取消添加该水印');
@@ -1939,7 +2207,9 @@ async function deleteEditingWatermark() {
 }
 
 async function deleteWatermarkById(id) {
-    watermarkList = watermarkList.filter(function(w) { return w.id !== id; });
+    var activeFolder = getActiveWmFolder();
+    activeFolder.watermarks = activeFolder.watermarks.filter(function(w) { return w.id !== id; });
+    watermarkList = activeFolder.watermarks;
     Object.keys(perImageWmOffsets).forEach(function(imgIdx) {
         if (perImageWmOffsets[imgIdx] && perImageWmOffsets[imgIdx][id]) {
             delete perImageWmOffsets[imgIdx][id];
@@ -1947,13 +2217,15 @@ async function deleteWatermarkById(id) {
     });
     savePerWmOffsetsToStorage();
     await saveWatermarkListToStorage();
+    renderWmFolders();
     renderWmList();
     onSettingChanged();
     showToast('已删除水印');
 }
 
 async function toggleWatermarkEnabled(id) {
-    var wm = watermarkList.find(function(w) { return w.id === id; });
+    var activeFolder = getActiveWmFolder();
+    var wm = activeFolder.watermarks.find(function(w) { return w.id === id; });
     if (wm) wm.enabled = !wm.enabled;
     await saveWatermarkListToStorage();
     renderWmList();
@@ -1963,9 +2235,17 @@ async function toggleWatermarkEnabled(id) {
 function renderWmList() {
     var container = document.getElementById('wmList');
     container.innerHTML = '';
+    var activeFolder = getActiveWmFolder();
+    watermarkList = activeFolder.watermarks;
+
     var subEl = document.getElementById('wmCountSub');
-    if (subEl) subEl.innerText = watermarkList.length ? (watermarkList.length + ' 个图层 · 支持单格/全屏') : '支持单格/整图全屏 · 自动保存';
-    if (watermarkList.length === 0) return;
+    if (subEl) {
+        subEl.innerText = activeFolder.name + ' (' + watermarkList.length + '个) · 自动保存';
+    }
+    if (watermarkList.length === 0) {
+        container.innerHTML = '<div class="info-bar neutral" style="margin-bottom:0;">当前套组「' + activeFolder.name + '」暂无水印，点击或拖入图片添加</div>';
+        return;
+    }
 
     var blendNames = {
         'multiply':'正片叠底','screen':'滤色','overlay':'叠加','darken':'变暗',
@@ -1987,7 +2267,7 @@ function renderWmList() {
             '<div class="wm-item-info"><div class="wm-item-name"><span class="wm-name-txt"></span><span class="scope-tag ' + (isFull ? 'full' : '') + '">' + (isFull ? '整图全屏' : '单格') + '</span></div><div class="wm-item-desc">' + desc + '</div></div>' +
             '<div class="wm-item-actions">' +
             '<label class="switch mini"><input type="checkbox" ' + (wm.enabled ? 'checked' : '') + ' onchange="toggleWatermarkEnabled(\'' + wm.id + '\')"><span class="slider"></span></label>' +
-            '<button class="mini-icon-btn edit" onclick="editWatermarkById(\'' + wm.id + '\', false)" title="编辑/更换">' + editSvg + '</button>' +
+            '<button class="mini-icon-btn edit" onclick="editWatermarkById(\'' + wm.id + '\', false)" title="编辑/更换/移动套组">' + editSvg + '</button>' +
             '<button class="mini-icon-btn del" onclick="deleteWatermarkById(\'' + wm.id + '\')" title="删除">' + delSvg + '</button>' +
             '</div>';
         div.querySelector('.wm-name-txt').textContent = displayName;
@@ -1995,75 +2275,126 @@ function renderWmList() {
     });
 }
 
+function serializeWm(wm) {
+    return {
+        id: wm.id, name: wm.name || '', src: wm.img.src, x: wm.x, y: wm.y,
+        size: wm.size, opacity: wm.opacity, repeat: wm.repeat,
+        blendEnabled: wm.blendEnabled, blendMode: wm.blendMode,
+        scope: wm.scope === 'full' ? 'full' : 'cell',
+        enabled: wm.enabled
+    };
+}
+
+async function deserializeWm(d, fallbackIdx) {
+    var img = await loadImageFromSrc(d.src);
+    return {
+        id: String(d.id || (Date.now() + '_' + fallbackIdx)),
+        name: d.name || ('水印 ' + (fallbackIdx + 1)),
+        img: img,
+        x: typeof d.x === 'number' ? d.x : 0.5,
+        y: typeof d.y === 'number' ? d.y : 0.5,
+        size: d.size || 1.0,
+        opacity: d.opacity !== undefined ? d.opacity : 1,
+        repeat: !!d.repeat,
+        blendEnabled: !!d.blendEnabled,
+        blendMode: d.blendMode || 'multiply',
+        scope: d.scope === 'full' ? 'full' : 'cell',
+        enabled: d.enabled !== false
+    };
+}
+
 async function saveWatermarkListToStorage() {
-    var data = watermarkList.map(function(wm) {
-        return {
-            id: wm.id, name: wm.name || '', src: wm.img.src, x: wm.x, y: wm.y,
-            size: wm.size, opacity: wm.opacity, repeat: wm.repeat,
-            blendEnabled: wm.blendEnabled, blendMode: wm.blendMode,
-            scope: wm.scope === 'full' ? 'full' : 'cell',
-            enabled: wm.enabled
-        };
-    });
+    var payload = {
+        id: '__wm_folders__',
+        activeFolderId: activeWmFolderId,
+        folders: wmFolders.map(function(f) {
+            return {
+                id: f.id,
+                name: f.name,
+                watermarks: f.watermarks.map(serializeWm)
+            };
+        })
+    };
     try {
         var db = await openDB();
         var tx = db.transaction('watermarks', 'readwrite');
-        tx.objectStore('watermarks').put({ id: '__wm_list__', items: data });
+        tx.objectStore('watermarks').put(payload);
         await new Promise(function(resolve, reject) { tx.oncomplete = resolve; tx.onerror = reject; });
         localStorage.removeItem('puzzleWatermarkList');
         localStorage.removeItem('puzzleWatermark');
     } catch (e) {
-        console.error('IndexedDB 保存水印失败:', e);
+        console.error('IndexedDB 保存水印套组失败:', e);
     }
 }
 
 async function loadWatermarkListFromStorage() {
     try {
-        var arr = null;
         var db = await openDB();
         var tx = db.transaction('watermarks', 'readonly');
-        var record = await new Promise(function(resolve) {
-            var req = tx.objectStore('watermarks').get('__wm_list__');
+        var store = tx.objectStore('watermarks');
+
+        var foldersRecord = await new Promise(function(resolve) {
+            var req = store.get('__wm_folders__');
             req.onsuccess = function() { resolve(req.result); };
             req.onerror = function() { resolve(null); };
         });
-        if (record && Array.isArray(record.items)) {
-            arr = record.items;
-        } else {
-            var saved = localStorage.getItem('puzzleWatermarkList');
-            if (saved) arr = JSON.parse(saved);
-        }
 
-        if (arr && arr.length > 0) {
-            for (var i = 0; i < arr.length; i++) {
-                var d = arr[i];
-                if (!d || !d.src) continue;
-                var img = await loadImageFromSrc(d.src);
-                watermarkList.push({
-                    id: String(d.id || (Date.now() + '_' + i)),
-                    name: d.name || ('水印 ' + (i + 1)),
-                    img: img,
-                    x: typeof d.x === 'number' ? d.x : 0.5,
-                    y: typeof d.y === 'number' ? d.y : 0.5,
-                    size: d.size || 1.0,
-                    opacity: d.opacity !== undefined ? d.opacity : 1,
-                    repeat: !!d.repeat,
-                    blendEnabled: !!d.blendEnabled,
-                    blendMode: d.blendMode || 'multiply',
-                    scope: d.scope === 'full' ? 'full' : 'cell',
-                    enabled: d.enabled !== false
+        wmFolders = [];
+        if (foldersRecord && Array.isArray(foldersRecord.folders) && foldersRecord.folders.length > 0) {
+            for (var fi = 0; fi < foldersRecord.folders.length; fi++) {
+                var f = foldersRecord.folders[fi];
+                var loadedWms = [];
+                var srcList = Array.isArray(f.watermarks) ? f.watermarks : [];
+                for (var wi = 0; wi < srcList.length; wi++) {
+                    if (srcList[wi] && srcList[wi].src) {
+                        loadedWms.push(await deserializeWm(srcList[wi], wi));
+                    }
+                }
+                wmFolders.push({
+                    id: String(f.id || ('folder_' + fi)),
+                    name: f.name || ('套组 ' + (fi + 1)),
+                    watermarks: loadedWms
                 });
             }
-            if (localStorage.getItem('puzzleWatermarkList')) {
-                await saveWatermarkListToStorage();
+            activeWmFolderId = foldersRecord.activeFolderId || wmFolders[0].id;
+        } else {
+            /* 兼容旧版：自动把旧版 __wm_list__ / localStorage 水印迁入「默认套组」 */
+            var legacyRecord = await new Promise(function(resolve) {
+                var req = store.get('__wm_list__');
+                req.onsuccess = function() { resolve(req.result); };
+                req.onerror = function() { resolve(null); };
+            });
+            var legacyArr = (legacyRecord && Array.isArray(legacyRecord.items)) ? legacyRecord.items : null;
+            if (!legacyArr) {
+                var saved = localStorage.getItem('puzzleWatermarkList');
+                if (saved) legacyArr = JSON.parse(saved);
             }
+            var migratedWms = [];
+            if (legacyArr && legacyArr.length > 0) {
+                for (var i = 0; i < legacyArr.length; i++) {
+                    if (legacyArr[i] && legacyArr[i].src) {
+                        migratedWms.push(await deserializeWm(legacyArr[i], i));
+                    }
+                }
+            }
+            wmFolders = [{ id: 'folder_default', name: '默认套组', watermarks: migratedWms }];
+            activeWmFolderId = 'folder_default';
+            if (migratedWms.length > 0) await saveWatermarkListToStorage();
         }
+
+        getActiveWmFolder();
+        renderWmFolders();
+        renderWmList();
         if (watermarkList.length > 0) {
             document.getElementById('watermarkToggle').checked = true;
             toggleWatermarkMode();
-            renderWmList();
         }
-    } catch (e) { console.error('水印加载失败', e); }
+    } catch (e) {
+        console.error('水印套组加载失败', e);
+        getActiveWmFolder();
+        renderWmFolders();
+        renderWmList();
+    }
 }
 
 /* ========== 单张图独立水印编辑器 ========== */
@@ -2328,10 +2659,7 @@ function closePerWm() {
     document.getElementById('perWmOverlay').classList.add('hide');
 }
 
-function savePerWmOffsetsToStorage() {
-    localStorage.setItem('puzzlePerWmOffsets', JSON.stringify(perImageWmOffsets));
-}
-
+function savePerWmOffsetsToStorage() { localStorage.setItem('puzzlePerWmOffsets', JSON.stringify(perImageWmOffsets)); }
 function loadPerWmOffsetsFromStorage() {
     try {
         var s = localStorage.getItem('puzzlePerWmOffsets');
@@ -2463,7 +2791,7 @@ function updateIndividualPrice(displayNum, value) {
     onSettingChanged();
 }
 
-/* ========== 遮罩模块 + 自定义遮罩图片 ========== */
+/* ========== 遮罩模块 ========== */
 function toggleMaskMode() {
     var on = document.getElementById('maskToggle').checked;
     document.getElementById('maskPanel').classList.toggle('hide', !on);
@@ -2882,7 +3210,6 @@ function getPreviewPriceBadgeStyle() {
     return 'background:' + bgColor + ';color:' + textColor + ';' + radiusCSS + posCSS;
 }
 
-/* 工作台缩略图保持原图清晰不遮挡，仅显示序号/标价/遮罩及操作按钮 */
 function rebuildPreview() {
     var preview = document.getElementById('preview');
     var dropZoneEmpty = document.getElementById('dropZoneEmpty');
@@ -2958,7 +3285,7 @@ async function previewFirstPageFull() {
     showLoading('生成整图预览...');
     var cvs = await drawSingleGrid(batch, dims.r, dims.c);
     hideLoading();
-    previewSingle({ canvas: cvs, index: 1 });
+    previewSingle({ canvas: cvs, index: 1 }, [{ canvas: cvs, index: 1 }], 0);
 }
 
 function toggleAutoCount() {
@@ -3244,10 +3571,13 @@ function renderBatchView(container) {
     container.appendChild(wrapper);
 }
 
+/* ========== 大图预览 + 上一张/下一张切换 ========== */
 var pzScale = 1, pzX = 0, pzY = 0;
 var pzStartDist = 0, pzStartScale = 1;
 var pzIsPanning = false, pzStartX = 0, pzStartY = 0;
 var pzLastTap = 0;
+var previewList = [];
+var previewCurrentIdx = 0;
 
 function applyPreviewTransform() {
     var img = document.getElementById('imgPreviewTarget');
@@ -3266,11 +3596,44 @@ function stepZoomPreview(delta) {
     applyPreviewTransform();
 }
 
-function previewSingle(item) {
+function renderActivePreviewItem() {
+    var item = previewList[previewCurrentIdx];
+    if (!item) return;
     var dataUrl = item.canvas.toDataURL('image/jpeg', 0.96);
     document.getElementById('imgPreviewTarget').src = dataUrl;
     resetPreviewZoom();
+
+    var hasMulti = previewList.length > 1;
+    document.getElementById('zoomPrevBtn').classList.toggle('hide', !hasMulti);
+    document.getElementById('zoomNextBtn').classList.toggle('hide', !hasMulti);
+    var header = document.getElementById('zoomHeaderText');
+    if (hasMulti) {
+        header.textContent = '第 ' + (previewCurrentIdx + 1) + ' / ' + previewList.length + ' 张 · 左右箭头切换 / 滚轮双指放大 / 右键长按保存';
+    } else {
+        header.textContent = '双指捏合或滚轮放大 / 拖动平移 / 右键或长按保存高清图';
+    }
+}
+
+function previewSingle(item, customList, customIdx) {
+    if (Array.isArray(customList) && customList.length > 0) {
+        previewList = customList;
+        previewCurrentIdx = typeof customIdx === 'number' ? customIdx : 0;
+    } else if (generatedCanvases.length > 0) {
+        previewList = generatedCanvases;
+        var foundIdx = generatedCanvases.findIndex(function(g) { return g === item || g.index === item.index; });
+        previewCurrentIdx = foundIdx >= 0 ? foundIdx : 0;
+    } else {
+        previewList = [item];
+        previewCurrentIdx = 0;
+    }
     document.getElementById('imgPreviewOverlay').classList.remove('hide');
+    renderActivePreviewItem();
+}
+
+function stepPreviewImage(delta) {
+    if (previewList.length <= 1) return;
+    previewCurrentIdx = (previewCurrentIdx + delta + previewList.length) % previewList.length;
+    renderActivePreviewItem();
 }
 
 function closeSinglePreview() {
@@ -3278,6 +3641,14 @@ function closeSinglePreview() {
     document.getElementById('imgPreviewTarget').src = '';
     resetPreviewZoom();
 }
+
+document.addEventListener('keydown', function(e) {
+    var overlay = document.getElementById('imgPreviewOverlay');
+    if (overlay.classList.contains('hide')) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); stepPreviewImage(-1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); stepPreviewImage(1); }
+    else if (e.key === 'Escape') { e.preventDefault(); closeSinglePreview(); }
+});
 
 (function initPinchZoomEvents() {
     var vp = document.getElementById('zoomViewport');
